@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <title>Microsoft Fabric | Technical Training Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #0078d4;
+      --cp-accent-hover: #106ebe;
+      --cp-accent-soft: rgba(0, 120, 212, 0.09);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(0, 120, 212, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #4da6ff;
+      --cp-accent-hover: #75b8ff;
+      --cp-accent-soft: rgba(77, 166, 255, 0.16);
+      --cp-accent-fg: #0f172a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(77, 166, 255, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: 0; }
+    button, input, select { font: inherit; }
+    button, select { min-height: 40px; }
+    button { color: inherit; }
+    a { color: var(--cp-link); }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 3px; }
+    .skip-link { position: fixed; z-index: 100; top: 8px; left: 8px; transform: translateY(-150%); background: var(--cp-accent); color: var(--cp-accent-fg); padding: 10px 14px; border-radius: .625rem; }
+    .skip-link:focus { transform: translateY(0); }
+    .topbar { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: auto minmax(180px, 1fr) auto auto; gap: 12px; align-items: center; min-height: 64px; padding: 10px 20px; background: var(--cp-panel-strong); border-bottom: 1px solid var(--cp-border); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap; }
+    .brand-mark { width: 28px; height: 28px; display: grid; place-items: center; background: var(--cp-accent); color: var(--cp-accent-fg); border-radius: 7px; font-size: 13px; }
+    .search { width: 100%; min-height: 40px; border: 1px solid var(--cp-border); border-radius: .625rem; background: var(--cp-surface); color: var(--cp-text); padding: 8px 12px; }
+    .control { border: 1px solid var(--cp-border); border-radius: .625rem; background: var(--cp-surface); color: var(--cp-text); padding: 7px 10px; cursor: pointer; }
+    .icon-button { width: 42px; border: 1px solid var(--cp-border); border-radius: .625rem; background: var(--cp-surface); cursor: pointer; }
+    .progress { grid-column: 1 / -1; height: 3px; background: var(--cp-border); overflow: hidden; }
+    .progress > span { display: block; width: 0; height: 100%; background: var(--cp-accent); transition: width .2s ease; }
+    .app-shell { width: 100%; max-width: 1600px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); overflow: clip; }
+    .chapter-rail { position: sticky; top: 68px; height: calc(100vh - 68px); overflow: auto; padding: 28px 16px; border-right: 1px solid var(--cp-border); }
+    .rail-label, .eyebrow { text-transform: uppercase; font-size: 12px; font-weight: 700; color: var(--cp-text-muted); }
+    .chapter-nav { display: grid; gap: 4px; margin-top: 12px; }
+    .chapter-nav a { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: center; color: var(--cp-text-muted); text-decoration: none; padding: 9px 8px; border-left: 3px solid transparent; }
+    .chapter-nav a.active { color: var(--cp-text); border-left-color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .chapter-nav .done { color: var(--cp-success); font-weight: 700; }
+    main { min-width: 0; padding: 0 32px 80px; }
+    .hero { min-height: calc(100vh - 110px); display: grid; grid-template-columns: minmax(0, .9fr) minmax(420px, 1.1fr); gap: 48px; align-items: center; padding: 56px 0 72px; border-bottom: 1px solid var(--cp-border); }
+    h1 { margin: 8px 0 16px; font-size: clamp(42px, 6vw, 76px); line-height: .98; letter-spacing: 0; max-width: 760px; }
+    h2 { margin: 6px 0 12px; font-size: clamp(28px, 4vw, 44px); line-height: 1.08; letter-spacing: 0; }
+    h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: 0; }
+    p { line-height: 1.58; }
+    .lede { font-size: 20px; color: var(--cp-text-muted); max-width: 700px; }
+    .outcomes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 28px 0; }
+    .metric { padding: 16px 0; border-top: 2px solid var(--cp-accent); }
+    .metric strong { display: block; font-size: 24px; }
+    .metric span { color: var(--cp-text-muted); font-size: 13px; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .primary, .secondary { min-height: 42px; border-radius: .625rem; padding: 9px 15px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .primary { background: var(--cp-accent); color: var(--cp-accent-fg); border: 1px solid var(--cp-accent); }
+    .primary:hover { background: var(--cp-accent-hover); }
+    .secondary { background: var(--cp-surface); color: var(--cp-text); border: 1px solid var(--cp-border); }
+    .scene { background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; box-shadow: var(--cp-shadow); overflow: hidden; }
+    .scene-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--cp-border); }
+    .segmented { display: inline-grid; grid-auto-flow: column; background: var(--cp-surface-soft); border: 1px solid var(--cp-border); border-radius: .625rem; padding: 3px; }
+    .segmented button { min-height: 34px; padding: 5px 12px; border: 0; border-radius: 7px; background: transparent; cursor: pointer; }
+    .segmented button[aria-pressed="true"] { background: var(--cp-accent); color: var(--cp-accent-fg); }
+    .silo-scene { min-height: 430px; padding: 28px; display: grid; place-items: center; }
+    .silos { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .silo { position: relative; min-height: 230px; padding: 18px; border: 1px solid var(--cp-border-strong); border-top: 5px solid var(--cp-danger); background: var(--cp-surface-soft); }
+    .silo::after { content: "COPY"; position: absolute; right: -18px; top: 48%; color: var(--cp-danger); font: 700 11px Consolas, "Courier New", Courier, monospace; }
+    .silo:last-child::after { display: none; }
+    .stack-chip { display: block; margin: 10px 0; padding: 8px; border: 1px solid var(--cp-border); background: var(--cp-surface); font-family: Consolas, "Courier New", Courier, monospace; font-size: 12px; }
+    .unified { width: 100%; display: grid; grid-template-rows: auto auto auto; gap: 14px; }
+    .engines { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .engine { padding: 12px 8px; text-align: center; border: 1px solid var(--cp-border); background: var(--cp-surface-soft); font-size: 13px; }
+    .lake { padding: 28px; text-align: center; border: 2px solid var(--cp-accent); background: var(--cp-accent-soft); }
+    .format-line { font-family: Consolas, "Courier New", Courier, monospace; color: var(--cp-text-muted); }
+    .section { scroll-margin-top: 86px; padding: 72px 0; border-bottom: 1px solid var(--cp-border); }
+    .section-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; margin-bottom: 28px; }
+    .section-heading p { max-width: 760px; color: var(--cp-text-muted); margin: 0; }
+    .timestamp { white-space: nowrap; }
+    .timestamp a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 600; }
+    .content-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+    .panel { min-width: 0; grid-column: span 6; padding: 22px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; }
+    .panel.wide { grid-column: 1 / -1; }
+    .panel.third { grid-column: span 4; }
+    .panel h3 + p { margin-top: 0; color: var(--cp-text-muted); }
+    .label-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--cp-border); border-radius: 99px; padding: 4px 8px; font-size: 12px; font-weight: 650; }
+    .badge.current { color: var(--cp-success); }
+    .badge.video { color: var(--cp-warning); }
+    .badge.preview { color: var(--cp-accent); }
+    .badge.illustrative { color: var(--cp-text-muted); border-style: dashed; }
+    .detail-tabs { margin-top: 18px; }
+    .tablist { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--cp-border); }
+    .tablist button { border: 0; border-bottom: 3px solid transparent; background: transparent; padding: 8px 10px; cursor: pointer; white-space: nowrap; }
+    .tablist button[aria-selected="true"] { color: var(--cp-accent); border-bottom-color: var(--cp-accent); }
+    .tabpanel { padding-top: 14px; color: var(--cp-text-muted); }
+    .architecture { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(300px, 1.2fr); gap: 24px; }
+    .arch-stack { display: grid; gap: 8px; }
+    .arch-layer { width: 100%; text-align: left; border: 1px solid var(--cp-border); border-left: 5px solid var(--cp-border-strong); background: var(--cp-surface-soft); padding: 13px 16px; cursor: pointer; }
+    .arch-layer.active { border-left-color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .arch-layer small { display: block; color: var(--cp-text-muted); margin-top: 2px; }
+    .arch-detail { min-height: 310px; padding: 24px; border: 1px solid var(--cp-border); background: var(--cp-bg-elevated); }
+    .fact-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+    .fact { border-top: 1px solid var(--cp-border); padding-top: 10px; }
+    .fact small { display: block; color: var(--cp-text-muted); }
+    .data-anatomy { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch; }
+    .data-block { padding: 22px; border: 1px solid var(--cp-border); background: var(--cp-surface-soft); }
+    .plus { align-self: center; font-size: 28px; color: var(--cp-accent); }
+    .matrix-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--cp-border); }
+    th { color: var(--cp-text-muted); font-size: 12px; text-transform: uppercase; }
+    td.yes { color: var(--cp-success); font-weight: 700; }
+    td.conditional { color: var(--cp-warning); font-weight: 700; }
+    .method-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+    .method-picker button { border: 1px solid var(--cp-border); background: var(--cp-surface-soft); padding: 10px; cursor: pointer; }
+    .method-picker button.active { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .method-detail { min-height: 190px; border-left: 4px solid var(--cp-accent); padding: 2px 18px; }
+    .method-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .workloads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .workload { padding: 18px; border: 1px solid var(--cp-border); background: var(--cp-surface); }
+    .workload .code { color: var(--cp-accent); font: 700 12px Consolas, "Courier New", Courier, monospace; }
+    .workload p { color: var(--cp-text-muted); margin-bottom: 0; }
+    .decision { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .choice { border: 1px solid var(--cp-border); padding: 18px; background: var(--cp-surface-soft); }
+    .choice.recommended { border: 2px solid var(--cp-accent); background: var(--cp-accent-soft); }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .field label { display: block; color: var(--cp-text-muted); font-size: 13px; margin-bottom: 5px; }
+    .field select { width: 100%; }
+    .capacity-layout { display: grid; grid-template-columns: 260px 1fr; gap: 24px; }
+    .range { width: 100%; accent-color: var(--cp-accent); }
+    .capacity-chart { height: 250px; display: grid; grid-template-columns: repeat(24, 1fr); align-items: end; gap: 3px; border-bottom: 2px solid var(--cp-border-strong); padding-top: 24px; }
+    .bar { position: relative; min-height: 8px; background: var(--cp-accent); opacity: .9; }
+    .bar.over { background: var(--cp-warning); }
+    .baseline { border-top: 2px dashed var(--cp-text-muted); padding-top: 8px; margin-top: 8px; color: var(--cp-text-muted); font-size: 12px; }
+    .security-map { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .security-zone { min-height: 190px; padding: 18px; border: 1px solid var(--cp-border); }
+    .security-zone strong { display: block; color: var(--cp-accent); margin-bottom: 8px; }
+    .callout { padding: 16px; border-left: 4px solid var(--cp-warning); background: var(--cp-surface-soft); }
+    .medallion { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .medal { position: relative; padding: 22px; border: 1px solid var(--cp-border); background: var(--cp-surface-soft); }
+    .medal:not(:last-child)::after { content: "→"; position: absolute; right: -22px; top: 42%; color: var(--cp-accent); font-size: 28px; }
+    .persona-path { display: grid; grid-template-columns: .8fr 1.2fr; gap: 24px; }
+    .persona-menu { display: grid; gap: 6px; }
+    .persona-menu button { text-align: left; border: 1px solid var(--cp-border); background: var(--cp-surface-soft); padding: 10px 12px; cursor: pointer; }
+    .persona-menu button.active { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .source-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; padding: 0; list-style: none; }
+    .source-list li { padding: 10px 0; border-bottom: 1px solid var(--cp-border); }
+    .empty-state { display: none; margin: 24px 0; padding: 18px; border: 1px solid var(--cp-warning); background: var(--cp-surface); }
+    dialog { width: min(760px, calc(100% - 32px)); max-height: 80vh; border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); color: var(--cp-text); box-shadow: var(--cp-shadow); padding: 0; }
+    dialog::backdrop { background: var(--cp-overlay); }
+    .dialog-head { position: sticky; top: 0; display: flex; gap: 12px; align-items: center; padding: 16px; border-bottom: 1px solid var(--cp-border); background: var(--cp-surface); }
+    .dialog-head input { flex: 1; }
+    .dialog-body { padding: 16px; overflow: auto; }
+    .glossary-entry { padding: 12px 0; border-bottom: 1px solid var(--cp-border); }
+    .glossary-entry dt { font-weight: 700; }
+    .glossary-entry dd { margin: 5px 0 0; color: var(--cp-text-muted); line-height: 1.5; }
+    code { display: block; max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+    .mobile-nav { display: none; margin: 18px 0 0; width: 100%; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    footer { padding: 36px 0; color: var(--cp-text-muted); display: flex; justify-content: space-between; gap: 24px; }
+    .author-credit { color: var(--cp-text); font-weight: 700; text-align: right; }
+    .visual-learning { padding-inline: 16px; background: var(--cp-bg-elevated); }
+    .lesson-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .lesson-tabs button { text-align: left; padding: 12px; border: 1px solid var(--cp-border); border-top: 4px solid var(--cp-border-strong); background: var(--cp-surface); cursor: pointer; }
+    .lesson-tabs button[aria-selected="true"] { border-color: var(--cp-link); border-top-color: var(--cp-link); background: var(--cp-surface-soft); }
+    .narration-banner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; padding: 14px 16px; margin-bottom: 16px; border: 1px solid var(--cp-border); background: var(--cp-surface); }
+    .narration-status { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--cp-border-strong); }
+    .narration-status.enabled .status-dot { background: var(--cp-success); }
+    .diagram-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, .75fr); gap: 16px; align-items: start; }
+    .diagram-tool { min-width: 0; border: 1px solid var(--cp-border); background: var(--cp-surface); }
+    .diagram-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px; border-bottom: 1px solid var(--cp-border); }
+    .diagram-toolbar .spacer { flex: 1; }
+    .diagram-toolbar select { max-width: 180px; }
+    .diagram-viewport { position: relative; overflow: auto; min-height: 420px; max-height: 720px; background: var(--cp-surface-soft); touch-action: pan-x pan-y; }
+    .diagram-stage { position: relative; width: 100%; transform-origin: top left; }
+    .diagram-stage img { display: block; width: 100%; height: auto; user-select: none; }
+    .hotspot { position: absolute; min-width: 34px; min-height: 34px; padding: 0; border: 0; background: transparent; color: transparent; cursor: pointer; box-shadow: none; }
+    .hotspot::before { content: attr(data-number); position: absolute; top: 6px; left: 6px; width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid var(--cp-link); border-radius: 50%; background: var(--cp-panel-strong); color: var(--cp-link); font-size: 12px; font-weight: 800; z-index: 2; }
+    .hotspot::after { content: attr(data-label); position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); display: none; width: max-content; max-width: min(220px, calc(100vw - 32px)); padding: 5px 7px; overflow-wrap: anywhere; background: var(--cp-panel-strong); color: var(--cp-text); border: 1px solid var(--cp-border); font-size: 12px; font-weight: 600; z-index: 4; }
+    .hotspot.edge-left::after { left: 0; transform: none; }
+    .hotspot.edge-right::after { right: 0; left: auto; transform: none; }
+    .hotspot:hover::after, .hotspot:focus-visible::after, .hotspot.selected::after { display: block; }
+    .hotspot:hover::before, .hotspot:focus-visible::before, .hotspot.selected::before { background: var(--cp-link); color: var(--cp-accent-fg); }
+    .hotspot.visited::before { box-shadow: 0 0 0 3px var(--cp-success); }
+    .hotspot.selected { background: var(--cp-sheen); outline: 1px solid var(--cp-border-strong); outline-offset: -1px; border-radius: .625rem; z-index: 3; }
+    .lesson-panel { position: sticky; top: 82px; max-height: calc(100vh - 100px); overflow: auto; border: 1px solid var(--cp-border); background: var(--cp-surface); padding: 20px; }
+    .lesson-panel .label-row { align-items: center; }
+    .next-topic { min-height: 32px; padding: 5px 10px; margin-left: auto; border: 1px solid var(--cp-link); border-radius: 999px; background: var(--cp-surface); color: var(--cp-link); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .next-topic:hover, .next-topic:focus-visible { background: var(--cp-link); color: var(--cp-accent-fg); }
+    .lesson-panel h3 { font-size: 24px; }
+    .lesson-summary { color: var(--cp-text-muted); font-size: 16px; }
+    .speech-progress { padding: 9px 10px; margin: 12px 0; border-left: 4px solid var(--cp-link); background: var(--cp-surface-soft); font-size: 13px; }
+    .transcript button { display: block; width: 100%; min-height: 0; padding: 9px 10px; margin: 4px 0; border: 0; border-left: 3px solid transparent; background: transparent; color: var(--cp-text-muted); text-align: left; line-height: 1.58; cursor: pointer; }
+    .transcript button:hover, .transcript button:focus-visible { background: var(--cp-surface-soft); color: var(--cp-text); }
+    .transcript button.speaking { border-left-color: var(--cp-accent); background: var(--cp-surface-soft); color: var(--cp-text); }
+    .lesson-sources { padding-left: 20px; }
+    .lesson-sources li { margin: 7px 0; }
+    .lesson-resource { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding: 16px 0; border-top: 1px solid var(--cp-border); border-bottom: 1px solid var(--cp-border); }
+    .lesson-resource h3 { margin-top: 8px; }
+    .lesson-resource p { max-width: 520px; margin: 0; color: var(--cp-text-muted); }
+    .hotspot-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+    .hotspot-list button { text-align: left; padding: 8px; border: 1px solid var(--cp-border); background: var(--cp-surface); cursor: pointer; }
+    .hotspot-list button.active { border-color: var(--cp-link); color: var(--cp-link); font-weight: 700; }
+    .text-outline { margin-top: 16px; border-top: 1px solid var(--cp-border); padding-top: 12px; }
+    .text-outline summary { cursor: pointer; font-weight: 700; }
+    @media (max-width: 1100px) {
+      .topbar { grid-template-columns: auto minmax(160px, 1fr) auto; }
+      .topbar .persona-select { display: none; }
+      .app-shell { grid-template-columns: minmax(0, 1fr); }
+      .chapter-rail { display: none; }
+      main { padding-inline: 24px; }
+      .mobile-nav { display: block; }
+      .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 40px; }
+      .panel.third { grid-column: span 6; }
+      .lesson-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .diagram-grid { grid-template-columns: 1fr; }
+      .lesson-panel { position: static; max-height: none; }
+    }
+    @media (max-width: 760px) {
+      body { width: 100%; overflow-x: hidden; }
+      .topbar { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); padding-inline: 12px 64px; }
+      .topbar > * { min-width: 0; }
+      .topbar .search { grid-column: 1 / -1; grid-row: 2; }
+      .topbar .icon-button { position: absolute; top: 10px; right: 12px; }
+      .progress { grid-row: 3; }
+      main { width: 100%; max-width: 100%; padding-inline: 16px; overflow: hidden; }
+      .hero { width: 100%; max-width: 100%; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-bottom: 48px; }
+      .hero > * { width: 100%; min-width: 0; max-width: 100%; }
+      .hero .lede, .hero .outcomes, .hero .button-row { width: 100%; max-width: 100%; }
+      .hero .lede { overflow-wrap: anywhere; }
+      h1 { font-size: 46px; }
+      .outcomes { grid-template-columns: 1fr; }
+      .silo-scene { min-height: 360px; padding: 16px; }
+      .silos, .engines { grid-template-columns: 1fr; }
+      .silo { min-height: auto; }
+      .silo::after { display: none; }
+      .section { padding: 52px 0; }
+      .section-heading { grid-template-columns: 1fr; }
+      .panel, .panel.third { grid-column: 1 / -1; }
+      .architecture, .capacity-layout, .persona-path { grid-template-columns: 1fr; }
+      .data-anatomy { grid-template-columns: 1fr; }
+      .plus { text-align: center; }
+      .method-picker, .workloads, .form-grid, .security-map, .medallion, .decision { grid-template-columns: minmax(0, 1fr); }
+      .method-facts, .fact-list { grid-template-columns: 1fr; }
+      .medal:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -27px; }
+      .source-list { grid-template-columns: 1fr; }
+      .lesson-tabs, .hotspot-list { grid-template-columns: 1fr 1fr; }
+      .visual-learning { padding-inline: 8px; }
+      .diagram-viewport { min-height: 260px; max-height: 520px; }
+      footer { flex-direction: column; }
+      .author-credit { text-align: left; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to training content</a>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">F</span><span>Microsoft Fabric Learning Hub</span></div>
+    <label class="sr-only" for="global-search">Search training content</label>
+    <input class="search" id="global-search" type="search" placeholder="Search OneLake, Direct Lake, shortcuts...">
+    <select class="control persona-select" id="persona-select" aria-label="Choose audience lens">
+      <option value="overview">Overview lens</option><option value="executive">Executive</option><option value="architect">Architect</option><option value="engineer">Data engineer</option><option value="scientist">Data scientist</option><option value="analyst">BI analyst</option><option value="admin">Administrator</option>
+    </select>
+    <button class="icon-button" id="theme-toggle" type="button" title="Toggle color theme" aria-label="Toggle color theme">◐</button>
+    <div class="progress" aria-label="Course progress"><span id="progress-bar"></span></div>
+  </header>
+  <div class="app-shell">
+    <aside class="chapter-rail" aria-label="Course chapters">
+      <div class="rail-label">Learning path</div>
+      <nav class="chapter-nav" id="chapter-nav"></nav>
+      <div style="margin-top:24px">
+        <button class="secondary" id="open-glossary" type="button">Glossary</button>
+      </div>
+    </aside>
+    <main id="main">
+      <select class="control mobile-nav" id="mobile-nav" aria-label="Jump to chapter"></select>
+      <div class="empty-state" id="empty-state" role="status">No sections match this search. Try a broader term.</div>
+
+      <section class="hero searchable" id="overview" data-title="Overview" data-keywords="what is fabric silos unified analytics saas onelake">
+        <div>
+          <div class="eyebrow">Customer briefing + technical lab · Reviewed July 2026</div>
+          <h1>Microsoft Fabric</h1>
+          <p class="lede">A unified SaaS analytics platform that brings data movement, engineering, science, real-time intelligence, warehousing, databases, and business intelligence onto a shared foundation.</p>
+          <div class="outcomes" aria-label="Key outcomes">
+            <div class="metric"><strong>1</strong><span>logical data lake per tenant</span></div>
+            <div class="metric"><strong>Open</strong><span>Delta, Parquet, Iceberg and APIs</span></div>
+            <div class="metric"><strong>Shared</strong><span>capacity, governance and discovery</span></div>
+          </div>
+          <div class="button-row">
+            <a class="primary" href="#architecture">Explore the architecture ↓</a>
+            <button class="secondary" type="button" data-glossary="OneLake">Define OneLake</button>
+          </div>
+        </div>
+        <div class="scene" aria-label="Interactive data silo comparison">
+          <div class="scene-toolbar"><strong>From copies to one foundation</strong><div class="segmented" role="group" aria-label="Architecture state"><button type="button" data-scene="before" aria-pressed="false">Before</button><button type="button" data-scene="after" aria-pressed="true">With Fabric</button></div></div>
+          <div class="silo-scene" id="silo-scene"></div>
+        </div>
+      </section>
+
+      <section class="section searchable visual-learning" id="visual-learning" data-title="Narrated visual learning" data-keywords="why fabric components semantic model ontology use cases voice narration diagrams fabric iq agents graph industries measures hierarchies">
+        <div class="section-heading"><div><div class="eyebrow">Visual learning studio · New</div><h2>See it. Hover it. Hear the full story.</h2><p>Explore six customer-ready diagrams. Enable narration once, then pause over a numbered hotspot or use keyboard focus to hear a detailed lesson. Click to pin; select a transcript paragraph to replay it.</p></div><span class="badge current">● Reviewed July 2026</span></div>
+        <div class="narration-banner">
+          <div><div class="narration-status" id="narration-status"><span class="status-dot"></span><span>Narration is off</span></div><small>Speech stays off until you enable it. All lessons are also available as text.</small></div>
+          <div class="button-row"><button class="primary" id="enable-narration" type="button">▶ Enable narration</button><button class="secondary" id="stop-narration" type="button">■ Stop speech</button></div>
+        </div>
+        <div class="lesson-tabs" id="lesson-tabs" role="tablist" aria-label="Visual lessons"></div>
+        <div class="diagram-grid">
+          <div class="diagram-tool">
+            <div class="diagram-toolbar" aria-label="Diagram controls">
+              <button class="icon-button" id="previous-hotspot" type="button" title="Previous hotspot" aria-label="Previous hotspot">←</button>
+              <button class="icon-button" id="next-hotspot" type="button" title="Next hotspot" aria-label="Next hotspot">→</button>
+              <button class="icon-button" id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+              <button class="icon-button" id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+              <button class="secondary" id="fit-diagram" type="button">Fit</button><span class="spacer"></span>
+              <label class="sr-only" for="voice-select">Narration voice</label><select class="control" id="voice-select" title="Narration voice"><option value="">Default voice</option></select>
+              <label class="sr-only" for="speech-rate">Speech rate</label><select class="control" id="speech-rate" title="Speech rate"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option></select>
+            </div>
+            <div class="diagram-viewport" id="diagram-viewport"><div class="diagram-stage" id="diagram-stage"><img id="lesson-image" alt=""><div id="hotspot-layer"></div></div></div>
+            <div class="hotspot-list" id="hotspot-list" aria-label="Diagram topics"></div>
+          </div>
+          <aside class="lesson-panel" id="visual-lesson-panel" role="tabpanel" aria-live="polite"></aside>
+        </div>
+        <details class="text-outline"><summary>Read the complete diagram as text</summary><ol id="diagram-outline"></ol></details>
+      </section>
+
+      <section class="section searchable" id="architecture" data-title="Architecture" data-keywords="tenant entra onelake capacity workspace items hierarchy architecture">
+        <div class="section-heading"><div><div class="eyebrow">01 · Foundation</div><h2>Architecture, one layer at a time</h2><p>Fabric separates the tenant-wide data namespace, purchased compute, team organization, and usable artifacts. Select a layer to see exactly what it controls.</p></div><div class="timestamp"><a href="https://www.youtube.com/watch?v=GbxVsi94DrE&t=284s" target="_blank" rel="noreferrer">▶ Video 04:44</a></div></div>
+        <div class="panel wide">
+          <div class="label-row"><span class="badge current">● Current guidance</span></div>
+          <div class="architecture"><div class="arch-stack" id="arch-stack"></div><div class="arch-detail" id="arch-detail" aria-live="polite"></div></div>
+        </div>
+        <div class="detail-tabs panel wide" data-tabs>
+          <div class="tablist" role="tablist"><button role="tab" aria-selected="true">Customer view</button><button role="tab" aria-selected="false">Under the hood</button><button role="tab" aria-selected="false">Operations</button><button role="tab" aria-selected="false">Video context</button></div>
+          <div class="tabpanel" role="tabpanel"><p>Teams get one discoverable environment instead of building a new storage estate for every analytics project.</p></div>
+          <div class="tabpanel" role="tabpanel" hidden><p>OneLake is provisioned with the tenant. Workspaces organize items and bind to capacity. The capacity supplies compute; item data remains in the logical OneLake namespace.</p></div>
+          <div class="tabpanel" role="tabpanel" hidden><p>Access is not automatically open across the tenant. Workspace roles, item permissions, OneLake data-access roles, and downstream security still determine who can use each asset.</p></div>
+          <div class="tabpanel" role="tabpanel" hidden><p>The video correctly presents one OneLake per tenant. Product controls have since expanded, especially workspace-level network isolation.</p></div>
+        </div>
+      </section>
+
+      <section class="section searchable" id="open-data" data-title="Open data" data-keywords="delta parquet log acid time travel v-order iceberg adls gen2 api spark sql kql">
+        <div class="section-heading"><div><div class="eyebrow">02 · Storage internals</div><h2>The open data foundation</h2><p>Fabric workloads converge on open table and file formats so a dataset does not need a proprietary copy for every engine.</p></div><div class="timestamp"><a href="https://www.youtube.com/watch?v=GbxVsi94DrE&t=1573s" target="_blank" rel="noreferrer">▶ Video 26:13</a></div></div>
+        <div class="content-grid">
+          <article class="panel"><div class="label-row"><span class="badge current">● Current</span></div><h3>Delta table anatomy</h3><div class="data-anatomy"><div class="data-block"><strong>Parquet files</strong><p>Columnar data storage with compression and efficient analytical scans.</p></div><div class="plus">+</div><div class="data-block"><strong>Transaction log</strong><p>Schema, commits, versions, and metadata that enable ACID behavior and time travel.</p></div></div></article>
+          <article class="panel"><h3>V-Order optimization</h3><p>Fabric can optimize Parquet layout for faster reads across analytics engines. Treat it as a storage optimization, not a promise of universal in-memory speed.</p><div class="callout"><strong>Training note:</strong> Actual performance depends on data shape, query design, capacity, and workload concurrency.</div></article>
+          <article class="panel wide"><h3>Who can read what?</h3><div class="matrix-wrap"><table><thead><tr><th>Engine / client</th><th>Delta tables</th><th>Files</th><th>Primary use</th><th>Write path</th></tr></thead><tbody><tr><td>Spark</td><td class="yes">✓ Native</td><td class="yes">✓ Native</td><td>Engineering and science</td><td>Lakehouse</td></tr><tr><td>T-SQL</td><td class="yes">✓ Native</td><td class="conditional">Structured focus</td><td>Warehouse and SQL analytics</td><td>Warehouse / SQL database</td></tr><tr><td>KQL</td><td class="yes">✓ Interoperable</td><td class="conditional">Scenario based</td><td>Event and telemetry analysis</td><td>Eventhouse / KQL database</td></tr><tr><td>Power BI</td><td class="yes">✓ Direct Lake</td><td>—</td><td>Semantic models and reports</td><td>Model layer</td></tr><tr><td>ADLS Gen2 clients</td><td class="yes">✓ API access</td><td class="yes">✓ API access</td><td>External tooling and SDKs</td><td>Permission dependent</td></tr></tbody></table></div></article>
+          <article class="panel"><div class="label-row"><span class="badge current">● Iceberg V2</span></div><h3>Iceberg interoperability</h3><p>OneLake can virtualize Apache Iceberg V2 table metadata as Delta, allowing Fabric engines to read compatible tables without a duplicate dataset.</p><p><small>Limitations can include conversion latency, partition transforms, and private-link scenarios. Check current documentation.</small></p></article>
+          <article class="panel"><h3>Standard access surface</h3><p>OneLake implements ADLS Gen2 and Blob-compatible APIs, Entra authentication, ABFS paths, and regional endpoints. Existing data tools can participate without a proprietary OneLake SDK.</p><code>abfss://workspace@onelake.dfs.fabric.microsoft.com/item.Lakehouse/Files/</code></article>
+        </div>
+      </section>
+
+      <section class="section searchable" id="data-access" data-title="Data access" data-keywords="copy ingest shortcut mirror mirroring external share sources s3 gcs on premises">
+        <div class="section-heading"><div><div class="eyebrow">03 · Data access patterns</div><h2>Move, reference, replicate, or share</h2><p>The right integration pattern depends on where data lives, who owns it, whether it changes, and whether Fabric needs a managed analytical copy.</p></div><div class="timestamp"><a href="https://www.youtube.com/watch?v=GbxVsi94DrE&t=3017s" target="_blank" rel="noreferrer">▶ Video 50:17</a></div></div>
+        <div class="panel wide">
+          <div class="method-picker" id="method-picker" role="tablist" aria-label="Data access methods"></div>
+          <div class="method-detail" id="method-detail" aria-live="polite"></div>
+        </div>
+        <div class="content-grid" style="margin-top:16px">
+          <article class="panel"><h3>Shortcut reach</h3><p>Current connectors include OneLake, ADLS Gen2, Azure Blob, Amazon S3 and compatible stores, Google Cloud Storage, OneDrive/SharePoint, on-premises sources, Iceberg, and mirrored sources. Capability and caching vary by connector.</p></article>
+          <article class="panel"><h3>Decision rule</h3><p><strong>Reference</strong> data when ownership should remain at source. <strong>Mirror</strong> operational databases when Fabric needs a continuously maintained analytics copy. <strong>Copy</strong> when transformation, retention, or isolation requires a new managed dataset.</p></article>
+        </div>
+      </section>
+
+      <section class="section searchable" id="workloads" data-title="Items & workloads" data-keywords="lakehouse warehouse notebook data factory engineering science database realtime power bi direct lake fabric iq copilot">
+        <div class="section-heading"><div><div class="eyebrow">04 · Experiences</div><h2>One foundation, purpose-built workloads</h2><p>Fabric is not one engine. It gives each persona an appropriate experience while keeping data, governance, and capacity connected.</p></div><div class="timestamp"><a href="https://www.youtube.com/watch?v=GbxVsi94DrE&t=6817s" target="_blank" rel="noreferrer">▶ Video 1:13:37</a></div></div>
+        <div class="workloads" id="workload-grid"></div>
+        <div class="panel wide" style="margin-top:16px">
+          <h3>Lakehouse or Warehouse?</h3>
+          <div class="form-grid"><div class="field"><label for="authoring">Primary authoring</label><select class="control" id="authoring"><option value="spark">Python / Spark</option><option value="sql">T-SQL</option><option value="mixed">Mixed team</option></select></div><div class="field"><label for="data-shape">Data shape</label><select class="control" id="data-shape"><option value="mixed">Structured + files</option><option value="structured">Structured relational</option></select></div><div class="field"><label for="transactions">Transaction need</label><select class="control" id="transactions"><option value="single">Table-level</option><option value="multi">Multi-table transactions</option></select></div></div>
+          <div class="decision" id="decision-result"></div>
+        </div>
+        <div class="panel wide" style="margin-top:16px"><div class="label-row"><span class="badge current">● Current Direct Lake guidance</span><span class="badge video">▲ Video correction</span></div><h3>Direct Lake and row-level security</h3><p><strong>Direct Lake on OneLake</strong> reads OneLake data directly; SQL endpoint RLS isn't applied, while semantic-model RLS is supported. <strong>Direct Lake on SQL endpoints</strong> can honor SQL-based RLS by falling back to DirectQuery; if fallback is disabled, affected queries fail. Security design therefore depends on the Direct Lake mode, not a blanket rule that RLS prevents Direct Lake.</p></div>
+      </section>
+
+      <section class="section searchable" id="capacity" data-title="Capacity & operations" data-keywords="capacity units cu burst smoothing serverless throttle spark pools concurrency pause resume sku">
+        <div class="section-heading"><div><div class="eyebrow">05 · Compute</div><h2>Capacity without fixed workload servers</h2><p>A Fabric capacity is a pool of capacity units consumed by different engines. Workspaces bind items to that pool; service-managed compute executes the work.</p></div><div class="timestamp"><a href="https://www.youtube.com/watch?v=GbxVsi94DrE&t=947s" target="_blank" rel="noreferrer">▶ Video 15:47</a></div></div>
+        <div class="panel wide">
+          <div class="label-row"><span class="badge video">▲ Conceptual simulator</span><span class="badge">Not a pricing calculator</span></div>
+          <div class="capacity-layout"><div><h3>Workload profile</h3><label for="capacity-load">Peak intensity: <strong id="load-value">60%</strong></label><input class="range" id="capacity-load" type="range" min="20" max="100" value="60"><p>Bars above the baseline illustrate temporary demand that burst/smoothing mechanisms may absorb. Exact multipliers, windows, throttling, and billing depend on workload and current SKU rules.</p><button class="secondary" id="randomize-load" type="button">Change workload pattern</button></div><div><div class="capacity-chart" id="capacity-chart" aria-label="Illustrative 24-hour capacity profile"></div><div class="baseline">Dashed reference: purchased capacity baseline · amber: illustrative burst demand</div></div></div>
+        </div>
+        <div class="content-grid" style="margin-top:16px">
+          <article class="panel third"><h3>Pause and scale</h3><p>Azure Fabric capacities can be paused, resumed, and resized. Pausing compute does not erase OneLake data, but active operations stop.</p></article>
+          <article class="panel third"><h3>Spark sessions</h3><p>Starter pools reduce startup time. Environments package libraries and settings. High concurrency can share sessions efficiently; current limits must be checked in documentation.</p></article>
+          <article class="panel third"><h3>Protect the service</h3><p>Sustained overuse can lead to delays, throttling, and rejection. Capacity Metrics helps operators identify items and operations driving demand.</p></article>
+        </div>
+      </section>
+
+      <section class="section searchable" id="security" data-title="Security & governance" data-keywords="security governance purview private link managed private endpoint lineage labels permissions rls audit">
+        <div class="section-heading"><div><div class="eyebrow">06 · Trust</div><h2>Govern centrally, isolate precisely</h2><p>A single namespace improves discovery and lineage, but security remains layered across tenant controls, networks, workspaces, items, data, and semantic models.</p></div><div class="timestamp"><a href="https://www.youtube.com/watch?v=GbxVsi94DrE&t=2452s" target="_blank" rel="noreferrer">▶ Video 40:52</a></div></div>
+        <div class="panel wide"><div class="label-row"><span class="badge current">● Updated for workspace private links</span></div><div class="security-map"><div class="security-zone"><strong>Tenant boundary</strong><p>Admin settings, external sharing policy, public access posture, audit, information protection, and organization-wide controls.</p></div><div class="security-zone"><strong>Workspace boundary</strong><p>Roles, item access, workspace identity, inbound private links, outbound rules, and managed private endpoints.</p></div><div class="security-zone"><strong>Data boundary</strong><p>OneLake data-access roles, folder/table/column controls where supported, SQL permissions, semantic-model RLS, labels, and lineage.</p></div></div></div>
+        <div class="content-grid" style="margin-top:16px">
+          <article class="panel"><h3>Private link direction matters</h3><p><strong>Workspace private links</strong> provide private inbound access to a Fabric workspace. <strong>Managed private endpoints</strong> let Fabric workloads privately reach protected external Azure resources. These solve opposite directions of traffic.</p></article>
+          <article class="panel"><h3>Purview and lineage</h3><p>Microsoft Purview capabilities support sensitivity labels, discovery, classification, and governance. Fabric lineage shows item relationships and upstream dependencies; impact analysis helps trace downstream effects.</p></article>
+        </div>
+      </section>
+
+      <section class="section searchable" id="adoption" data-title="Adoption path" data-keywords="medallion bronze silver gold migration personas learning path adoption">
+        <div class="section-heading"><div><div class="eyebrow">07 · Apply it</div><h2>Turn the architecture into a delivery path</h2><p>Start with business outcomes and data ownership, then choose the smallest set of items and workloads needed for the flow.</p></div><div class="timestamp"><a href="https://www.youtube.com/watch?v=GbxVsi94DrE&t=6678s" target="_blank" rel="noreferrer">▶ Video 1:11:18</a></div></div>
+        <div class="panel wide"><h3>Medallion pattern in Fabric</h3><div class="medallion"><div class="medal"><div class="eyebrow">Bronze · land</div><h3>Raw fidelity</h3><p>Lakehouse files/tables, shortcuts, mirroring, pipelines. Preserve source meaning and history.</p></div><div class="medal"><div class="eyebrow">Silver · refine</div><h3>Trusted entities</h3><p>Spark, notebooks, dataflows, quality rules. Standardize, deduplicate, and conform.</p></div><div class="medal"><div class="eyebrow">Gold · serve</div><h3>Business-ready</h3><p>Warehouse, semantic models, Direct Lake, reports. Aggregate and secure for consumption.</p></div></div></div>
+        <div class="panel wide" style="margin-top:16px"><h3>Choose your learning path</h3><div class="persona-path"><div class="persona-menu" id="persona-menu"></div><div id="persona-detail" class="arch-detail" aria-live="polite"></div></div></div>
+      </section>
+
+      <section class="section searchable" id="sources" data-title="Sources" data-keywords="sources microsoft learn video transcript freshness documentation">
+        <div class="section-heading"><div><div class="eyebrow">Sources & freshness</div><h2>Learn from current guidance</h2><p>The video supplies the narrative; Microsoft Learn supplies current product behavior. Volatile limits and pricing should always be checked live.</p></div><span class="badge current">● Reviewed July 2026</span></div>
+        <div class="panel wide"><div class="label-row" aria-label="Status legend"><span class="badge current">Current</span><span class="badge preview">Preview</span><span class="badge illustrative">Illustrative</span></div><p><small><strong>Current</strong> identifies released guidance, <strong>Preview</strong> identifies capabilities governed by Microsoft preview terms, and <strong>Illustrative</strong> identifies teaching scenarios or potential outcomes rather than product guarantees.</small></p><ul class="source-list" id="source-list"></ul></div>
+      </section>
+
+      <footer><span>Microsoft Fabric Learning Hub<br><small>Special thanks to John Savill for sharing his knowledge through the Microsoft Fabric overview video.</small><br><small>Educational artifact · No telemetry · No customer data</small></span><span class="author-credit">Learning Hub developed by Biswajit De<br><small>Cloud Solution Architect, Microsoft</small></span></footer>
+    </main>
+  </div>
+
+  <dialog id="glossary-dialog" aria-labelledby="glossary-title">
+    <div class="dialog-head"><strong id="glossary-title">Fabric glossary</strong><label class="sr-only" for="glossary-search">Filter glossary</label><input class="search" id="glossary-search" type="search" placeholder="Filter terms"><button class="icon-button" id="close-glossary" type="button" aria-label="Close glossary">×</button></div>
+    <div class="dialog-body"><dl id="glossary-list"></dl></div>
+  </dialog>
+
+  <div class="sr-only" id="announcer" aria-live="polite"></div>
+  <script>
+    const COURSE_KEY = "fabric-training-v2";
+    const videoUrl = "https://www.youtube.com/watch?v=GbxVsi94DrE";
+    const chapters = [
+      ["overview", "Overview"], ["visual-learning", "Narrated diagrams"], ["architecture", "Architecture"], ["open-data", "Open data"], ["data-access", "Data access"], ["workloads", "Items & workloads"], ["capacity", "Capacity"], ["security", "Security"], ["adoption", "Adoption"], ["sources", "Sources"]
+    ];
+    const learn = {
+      fabric: "https://learn.microsoft.com/en-us/fabric/get-started/microsoft-fabric-overview", onelake: "https://learn.microsoft.com/en-us/fabric/onelake/onelake-overview", shortcuts: "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts", factory: "https://learn.microsoft.com/en-us/fabric/data-factory/data-factory-overview", engineering: "https://learn.microsoft.com/en-us/fabric/data-engineering/", lakehouse: "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview", warehouse: "https://learn.microsoft.com/en-us/fabric/data-warehouse/data-warehousing", realtime: "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/overview", science: "https://learn.microsoft.com/en-us/fabric/data-science/", powerbi: "https://learn.microsoft.com/en-us/power-bi/fundamentals/power-bi-overview", security: "https://learn.microsoft.com/en-us/fabric/security/security-fundamentals", governance: "https://learn.microsoft.com/en-us/fabric/governance/", iq: "https://learn.microsoft.com/en-us/fabric/iq/", ontology: "https://learn.microsoft.com/en-us/fabric/iq/ontology/overview", graph: "https://learn.microsoft.com/en-us/fabric/graph/overview", semantic: "https://learn.microsoft.com/en-us/fabric/data-warehouse/semantic-models", dataAgent: "https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent", operationsAgent: "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent", retail: "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/architectures/grocery-store-operations", factoryCase: "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/architectures/connected-factory", fraud: "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/architectures/fraud-detection", health: "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/architectures/healthcare-billing-system", fleet: "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/architectures/connected-fleet", telecom: "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/architectures/internet-service-provider-analytics", energy: "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/architectures/wind-farm-maintenance"
+    };
+    const hp = (id, title, x, y, w, h, what, why, implementation, operations, source, status = "Current", voicePrompt = "") => ({ id, title, rect: [x,y,w,h], what, why, implementation, operations, source, status, voicePrompt });
+    const practicalUseCaseVoicePrompts = [
+      { id: 1, title: "Retail Store Performance", voicePrompt: "Let's start with retail. A modern retailer generates data from point-of-sale systems, inventory management platforms, loyalty programs, e-commerce websites, and customer interactions. Traditionally, this information is scattered across multiple systems. With Microsoft Fabric, all these data sources can be unified into a single analytics platform. Business leaders can see inventory levels, sales performance, customer behavior, and operational trends in near real time. Instead of reacting after problems happen, retailers can identify trends earlier and make smarter decisions faster." },
+      { id: 2, title: "Manufacturing Predictive Maintenance", voicePrompt: "In manufacturing, equipment failures can stop production and create significant costs. Machines continuously produce sensor data about temperature, vibration, pressure, and performance. Microsoft Fabric can collect and analyze these signals at scale. By combining historical data and machine learning models, Fabric helps predict equipment failures before they occur. Instead of performing reactive maintenance, companies can move toward predictive maintenance and reduce downtime." },
+      { id: 3, title: "Banking Fraud Detection", voicePrompt: "Banks process millions of transactions every day. Detecting fraud is not just about individual transactions, but also about understanding relationships between accounts, devices, locations, and customers. Microsoft Fabric Graph helps connect these entities together. When suspicious patterns emerge across multiple connected relationships, fraud investigators can identify risks more quickly. Fabric enables institutions to move from isolated transaction analysis to connected intelligence." },
+      { id: 4, title: "Healthcare Patient Journey Analysis", voicePrompt: "Healthcare organizations often have patient information spread across multiple systems. Appointments, medical records, lab results, prescriptions, and treatments may all exist in different applications. Microsoft Fabric helps unify these sources into a consistent patient view. Care teams can see the complete patient journey, reducing fragmentation and improving decision making. The goal is to turn disconnected healthcare data into a connected patient experience." },
+      { id: 5, title: "Supply Chain Shipment Tracking", voicePrompt: "Supply chains generate a constant stream of events. Orders are created, trucks depart, inventory changes, deliveries arrive, and disruptions occur. Microsoft Fabric Real-Time Intelligence helps organizations monitor these events continuously. By combining historical data with streaming updates, operations teams gain visibility across suppliers, warehouses, transportation networks, and inventory. This allows organizations to respond faster when delays or disruptions occur." },
+      { id: 6, title: "Telecom Network Operations", voicePrompt: "Telecommunications providers manage thousands of network components that generate alerts every second. Towers, devices, regions, and customers are connected in complex ways. Microsoft Fabric helps correlate these signals to identify root causes rather than just symptoms. Instead of seeing isolated alarms, network operators gain a connected view of the entire environment, helping reduce outage resolution times and improve customer experience." },
+      { id: 7, title: "Government Citizen Services", voicePrompt: "Government agencies often operate across multiple departments with separate systems and processes. Citizen information may exist in many locations. Microsoft Fabric helps connect data across departments while maintaining governance and security. This enables agencies to provide more unified services and reduce friction for citizens. The focus shifts from department-centric operations to citizen-centric experiences." },
+      { id: 8, title: "Energy Grid Monitoring", voicePrompt: "Energy providers manage extensive infrastructure including substations, transmission networks, sensors, and monitoring systems. Real-time visibility is critical. Microsoft Fabric enables continuous monitoring of operational signals as they happen. By combining streaming data, analytics, and intelligent actions, operators can quickly identify issues, improve reliability, and respond to changing grid conditions." },
+      { id: 9, title: "Airline Ontology Example", voicePrompt: "Now let's explore the power of ontology. In an airline environment, data exists across aircraft systems, maintenance schedules, engineers, airports, and flights. A traditional BI system would require users to know where every table resides and how they connect. With ontology, those business relationships are defined once. An AI agent can understand how aircraft, maintenance activities, and flight schedules relate to one another, making business reasoning significantly easier." },
+      { id: 10, title: "Enterprise Knowledge Graph", voicePrompt: "Many business questions depend on relationships rather than individual records. A customer may have contracts, support tickets, products, and sales opportunities. Microsoft Fabric Graph captures these relationships as connected business entities. Instead of performing complex joins across multiple systems, organizations can explore how customers, products, contracts, and services interact. This enables deeper business understanding and faster decision making." },
+      { id: 11, title: "Microsoft Fabric AI Agent", voicePrompt: "Imagine a business user asking a simple question: why did revenue decline last week in the West region? The AI agent uses ontology, graph relationships, OneLake data, and business context to reason through the problem. Rather than searching hundreds of tables, the agent understands products, territories, customers, and revenue relationships. The result is an experience focused on business answers rather than technical complexity." },
+      { id: 12, title: "Real-Time Intelligence for Logistics", voicePrompt: "In logistics, every minute matters. Sensors continuously report temperature, location, and equipment status. Event streams flow into Microsoft Fabric Real-Time Intelligence where they are analyzed immediately. Operations agents monitor these signals and trigger alerts when problems occur. If a refrigerated truck exceeds safe temperature limits, action can be taken immediately. This transforms real-time data into real-time decisions." },
+      { id: 13, title: "Unified Data Platform", voicePrompt: "Finally, we bring everything together. Most customers already have SQL Server, Snowflake, Databricks, Kafka, Power BI, Data Lakes, and many other systems. Microsoft Fabric does not replace business value. Instead, it unifies these capabilities through OneLake and a shared analytics platform. Organizations gain a single foundation for analytics, AI, governance, and business intelligence. This is why Microsoft Fabric is often described as the unified data platform for the AI era." }
+    ];
+    const ontologyVoicePrompts = [
+      { id: 1, title: "Without Ontology", voicePrompt: "Let's begin with how most systems work today. Traditional data platforms store information in tables, rows, columns, and identifiers. While this structure is efficient for storing data, it does not capture business meaning. An AI system may see customer tables, order tables, product tables, and store tables, but it does not naturally understand how these concepts relate to one another. It sees data, but it does not see the business." },
+      { id: 2, title: "With Ontology", voicePrompt: "Now compare that to a system with ontology. Instead of viewing isolated tables, AI understands business concepts and their relationships. A customer places an order. An order contains products. A store sells products. These relationships become explicit and machine understandable. Ontology transforms raw data into business understanding." },
+      { id: 3, title: "Entity", voicePrompt: "The first building block of ontology is an entity. An entity represents a real-world business object. Examples include customers, products, orders, stores, employees, suppliers, or assets. Think of entities as the important nouns that exist within a business. They provide the foundation for representing business knowledge." },
+      { id: 4, title: "Property", voicePrompt: "The second building block is a property. Properties describe entities. A customer may have a name, email address, and region. A product may have a category, price, and brand. Properties add meaning and context to business objects. Without properties, entities would exist, but they would not contain useful business information." },
+      { id: 5, title: "Rules", voicePrompt: "The third building block is business rules. Rules define how business concepts behave and what constraints apply. For example, an order may require approval before shipment. A flight may require maintenance checks before departure. Business rules ensure that ontology reflects how the organization actually operates, not just how data is stored." },
+      { id: 6, title: "Relationships", voicePrompt: "Relationships are where ontology becomes truly powerful. Relationships define how entities connect. A customer places an order. An order contains products. A store sells products. Relationships provide context that traditional tables often hide behind complex joins. They allow both people and AI to understand how business concepts interact with one another." },
+      { id: 7, title: "How Microsoft Fabric Uses Ontology", voicePrompt: "Inside Microsoft Fabric, ontology becomes part of a larger intelligent ecosystem. Semantic models connect data to business concepts. Graph stores relationships. Data Agents answer questions using business context. Operations Agents monitor and act on business conditions. Together, these capabilities create Fabric IQ - a shared semantic intelligence layer for the enterprise." },
+      { id: 8, title: "Retail Example", voicePrompt: "Consider a retail business. Traditional systems may store customers, orders, products, stores, and inventory in separate data structures. Ontology connects all those concepts into a unified business model. When a business user asks which customers purchased laptops from California stores, the system understands the business relationships and can answer without requiring the user to understand the underlying technical schema." },
+      { id: 9, title: "Ontology versus Graph", voicePrompt: "Ontology and Graph are related, but they are not the same thing. Ontology defines the blueprint. It describes entities, properties, relationships, and business rules. Graph stores the actual connected data and relationships. A simple way to remember this is that ontology defines the meaning, while graph stores and navigates the connections." },
+      { id: 10, title: "Real World Example", voicePrompt: "Most organizations have data distributed across platforms such as SAP, Salesforce, Snowflake, IoT systems, Power BI, and many others. OneLake provides the unified data foundation. Ontology provides the business vocabulary. Graph provides relationship awareness. Together they help organizations move from disconnected data toward connected intelligence and faster business decisions." },
+      { id: 11, title: "Library Analogy", voicePrompt: "A simple way to understand ontology is through a library analogy. Imagine a library filled with books but no organization. Finding information would be difficult. Ontology acts like the catalog system that organizes books into subjects, categories, and relationships. Graph captures the connections between those topics. Data becomes easier to discover, understand, and use. AI agents can then act like intelligent librarians who help users find answers quickly." }
+    ];
+    const semanticModelVoicePrompts = [
+      { id: 1, title: "Raw Data", voicePrompt: "Let's begin with the data itself. Organizations generate data from databases, applications, files, IoT devices, and streaming systems. This data is stored in OneLake, the unified data foundation of Microsoft Fabric. While the data is valuable, it is still technical in nature. Business users do not normally think in terms of tables, joins, and database structures." },
+      { id: 2, title: "Semantic Model", voicePrompt: "This is where the Semantic Model comes in. A semantic model is the business layer that sits between raw data and business users. Instead of exposing technical structures, it organizes information into trusted business concepts such as revenue, customers, products, regions, and profit. It creates a business-friendly representation of enterprise data." },
+      { id: 3, title: "Consumption Layer", voicePrompt: "Once the semantic model exists, multiple tools can use it consistently. Power BI reports, Excel PivotTables, Fabric workloads, APIs, and business applications all consume the same governed business definitions. This means everyone is working from the same trusted version of the truth." },
+      { id: 4, title: "Business Outcomes", voicePrompt: "The result is consistency and trust. Teams use the same definitions, reports show the same numbers, and business users can explore data confidently. Organizations spend less time debating numbers and more time making decisions." },
+      { id: 5, title: "What is a Semantic Model?", voicePrompt: "A semantic model represents a business domain in a way that is easy to understand and analyze. It contains business entities, relationships, measures, calculations, and hierarchies. Rather than forcing users to understand database schemas, semantic models give them a business view of data." },
+      { id: 6, title: "Entities", voicePrompt: "Entities are the business objects represented within the semantic model. Examples include customers, products, orders, stores, suppliers, or dates. These are the core business concepts that users recognize and understand." },
+      { id: 7, title: "Relationships", voicePrompt: "Relationships define how entities connect. For example, customers place orders, orders contain products, and stores sell products. By defining relationships once, reports and analyses can be reused consistently throughout the organization." },
+      { id: 8, title: "Measures", voicePrompt: "Measures are the business metrics that organizations care about. Revenue, profit, sales quantity, order count, and margin are common examples. Measures provide calculations that are standardized and reused across reports and applications." },
+      { id: 9, title: "Hierarchies", voicePrompt: "Hierarchies help users navigate data at different levels. A date hierarchy can move from year to quarter to month. A product hierarchy can move from category to subcategory to product. Hierarchies make analytics easier and more intuitive." },
+      { id: 10, title: "How Semantic Models Fit in Fabric", voicePrompt: "Within Microsoft Fabric, OneLake stores the enterprise data. The Semantic Model transforms that data into a business-friendly analytical layer. Power BI and other Fabric experiences then consume the model to create reports, dashboards, analytics, and AI experiences." },
+      { id: 11, title: "Semantic Model versus Ontology", voicePrompt: "A semantic model and ontology are related but serve different purposes. Semantic models focus on analytics, metrics, and reporting. Ontologies focus on business meaning, relationships, and AI reasoning. Think of the semantic model as answering what happened, while ontology helps answer why it happened and how business entities connect." }
+    ];
+    const enterpriseKnowledgeGraphVoicePrompts = [
+      { id: 1, title: "The Challenge", voicePrompt: "Organizations generate enormous amounts of data, but most of that data exists in separate systems. Customer information may be in CRM systems, projects may be tracked elsewhere, documents may reside in SharePoint, and meetings may exist in Microsoft Teams. While the data is available, the relationships between these business objects are often hidden." },
+      { id: 2, title: "What is an Enterprise Knowledge Graph?", voicePrompt: "An Enterprise Knowledge Graph is a relationship layer that connects business entities together. It does not focus only on storing data. Instead, it captures how people, projects, customers, products, documents, meetings, and processes are connected across the organization." },
+      { id: 3, title: "Nodes and Relationships", voicePrompt: "A knowledge graph is built using nodes and relationships. Nodes represent business entities such as employees, customers, projects, products, or documents. Relationships define how those entities connect. For example, an employee works on a project, a project delivers value to a customer, or a document was discussed during a meeting." },
+      { id: 4, title: "People and Projects", voicePrompt: "The graph can show how people connect to projects. It can answer questions such as who owns a project, who is contributing to it, which teams are involved, and which customers are impacted. These relationships create a complete picture of organizational activity." },
+      { id: 5, title: "Documents and Meetings", voicePrompt: "Documents and meetings are also connected through the graph. A meeting may discuss a document, a document may relate to a project, and a project may support a customer initiative. Instead of viewing information in isolation, users see how everything fits together." },
+      { id: 6, title: "Business Context", voicePrompt: "The real value of a knowledge graph is context. Context comes from understanding not only what something is, but also how it relates to everything around it. This connected understanding helps users discover information faster and make better decisions." },
+      { id: 7, title: "AI and Copilot", voicePrompt: "AI systems and Copilot applications benefit significantly from knowledge graphs. Rather than performing simple keyword searches, AI can follow relationships across connected entities. This allows Copilot to provide answers that are more accurate, relevant, and context-aware." },
+      { id: 8, title: "Enterprise Reasoning", voicePrompt: "Knowledge graphs enable enterprise reasoning. For example, instead of searching for a specific document, a user could ask which projects relate to a customer, what meetings discussed those projects, and which documents were created as a result. The graph helps connect the dots automatically." },
+      { id: 9, title: "Relationship Discovery", voicePrompt: "One of the biggest advantages of a knowledge graph is relationship discovery. Many valuable connections are not obvious when looking at individual systems. The graph surfaces hidden relationships and reveals dependencies across people, data, processes, and business activities." },
+      { id: 10, title: "Knowledge Graph and Semantic Model", voicePrompt: "A Semantic Model and a Knowledge Graph complement each other. The Semantic Model defines business entities, metrics, hierarchies, and analytics. The Knowledge Graph builds on top of that by showing how those entities connect and interact across the enterprise." },
+      { id: 11, title: "Knowledge Graph and Ontology", voicePrompt: "An Ontology defines the vocabulary, concepts, and rules of a business domain. The Knowledge Graph uses that ontology to create real-world connections. In simple terms, the ontology defines the meaning, while the knowledge graph represents the connected reality." },
+      { id: 12, title: "How It Fits in Fabric", voicePrompt: "In Microsoft Fabric, enterprise data is stored in OneLake. The Semantic Model provides business meaning. The Ontology defines concepts and business rules. The Enterprise Knowledge Graph connects all entities and relationships together. AI and analytics applications then use this connected context to deliver smarter insights and decisions." },
+      { id: 13, title: "Business Outcomes", voicePrompt: "Organizations that use knowledge graphs gain a 360-degree view of customers, projects, products, and operations. Teams discover information faster, understand dependencies more clearly, improve collaboration, and create stronger foundations for AI-powered experiences." },
+      { id: 14, title: "Simple Analogy", voicePrompt: "Think of the Semantic Model as a dictionary that explains business terms. Think of the Ontology as a rulebook that defines how those terms should be interpreted. Think of the Enterprise Knowledge Graph as a map that shows how everything is connected. Together they provide the context that modern AI systems need." }
+    ];
+    const practicalVoice = id => practicalUseCaseVoicePrompts.find(prompt => prompt.id === id);
+    const ontologyVoice = id => ontologyVoicePrompts.find(prompt => prompt.id === id);
+    const semanticVoice = id => semanticModelVoicePrompts.find(prompt => prompt.id === id);
+    const graphVoice = id => enterpriseKnowledgeGraphVoicePrompts.find(prompt => prompt.id === id);
+    const diagramLessons = [
+      { id: "why", title: "Why Fabric?", subtitle: "Silos to one platform", image: "Designer (12).png", alt: "Before-and-after Microsoft Fabric diagram contrasting disconnected data systems with a unified platform and OneLake.", points: [
+        hp("estate","Disconnected Data Estate",3,14,18,51,"SQL Server, Snowflake, Databricks, Kafka, Power BI, data lakes, and business applications often live in separate product boundaries.","Independent identities, copies, refresh cycles, and governance make cross-system questions slow to reconcile.","Fabric meets these systems through connectors, pipelines, shortcuts, mirroring, event streams, gateways, and APIs rather than requiring immediate replacement.","Inventory system ownership, residency, contracts, network paths, retention, recovery, and source load before choosing an integration pattern.",["Fabric overview",learn.fabric],"Current","Let's start with the reality most organizations face today. Business data is everywhere - SQL Server for transactional data, Snowflake for cloud warehousing, Databricks for engineering and machine learning, Kafka for streaming, Power BI for reporting, and data lakes for large-scale storage. Each system may be powerful on its own, but together they often create a disconnected estate where teams spend more time connecting data than using data."),
+        hp("problem","The Business Problem",25,34,15,37,"The problem area groups data silos, duplicate movement, multiple security models, specialized skills, higher costs, and slower insights.","The hidden cost is reconciliation: deciding which copy is current, why reports disagree, and who may use the data.","Shared workspaces, catalog, lineage, data formats, and administration reduce boundaries when teams adopt common data-product practices.","These outcomes are illustrative. Fabric does not automatically eliminate poor quality, unclear ownership, or unnecessary copies.",["Governance",learn.governance],"Current","This fragmentation creates the real problem. Data becomes siloed. Every platform has its own security model. Teams duplicate data across systems. Different skills are required for each tool. Costs increase, and insights slow down. In simple terms, the business wants answers quickly, but the data architecture makes those answers harder to reach."),
+        hp("platform","With Microsoft Fabric",47,14,49,20,"Fabric is a SaaS analytics platform containing purpose-built data and analytics workloads.","It reduces handoffs between separately provisioned products while preserving specialized SQL, Spark, KQL, BI, and AI experiences.","Workloads share tenant identity, workspaces, capacity, OneLake, discovery, governance, and administration patterns.","Unified does not mean one permission or one engine. Workspace, item, data, semantic-model, and network controls remain distinct.",["Fabric overview",learn.fabric],"Current","Now we move to Microsoft Fabric. Fabric changes the story by bringing data, analytics, business intelligence, real-time intelligence, and AI together into one unified SaaS platform. Instead of making every team stitch tools together manually, Fabric provides a common environment where different workloads can work together on the same trusted foundation."),
+        hp("workloads","Integrated Fabric Workloads",48,35,47,17,"The icons represent Data Integration, Engineering, Warehouse, Real-Time Intelligence, Science, Power BI, and AI or agents.","Different personas need fit-for-purpose tools while working from trusted shared data.","Each workload supplies its own authoring and execution experience over common Fabric foundations.","Check region, capacity, licensing, preview status, connector support, and workload-specific security.",["Fabric workloads",learn.fabric],"Current","Inside Microsoft Fabric, each workload has a clear purpose. Data Integration brings data in. Data Engineering prepares and transforms it. Data Warehouse supports SQL-based analytics. Real-Time Intelligence handles streaming and operational events. Data Science supports machine learning and AI workloads. Power BI turns data into reports and dashboards. AI and Agents help users ask questions and reason over business data."),
+        hp("onelake","OneLake Foundation",48,52,47,13,"OneLake is the tenant-wide logical data lake and hierarchical namespace beneath Fabric workspaces and data-bearing items.","It improves discovery and reduces format-driven replication between compatible engines.","Fabric commonly uses Delta and Parquet, supports shortcuts, and exposes authorized data through ADLS Gen2-compatible APIs.","OneLake is not universal access or always one physical copy. Permissions, residency, caching, and source availability matter.",["OneLake",learn.onelake],"Current","At the center of Fabric is OneLake. Think of OneLake as the unified data foundation for the organization. Data can be stored in OneLake or connected through shortcuts and other integration patterns. The key idea is not that every system disappears overnight. The key idea is that Fabric gives the organization one consistent foundation for analytics, governance, discovery, and AI."),
+        hp("connections","Existing Systems Still Matter",49,65,45,10,"The lower arrows show that existing source platforms can remain systems of record while Fabric becomes the analytics layer.","This enables incremental adoption around high-value use cases.","Choose shortcuts for supported references, mirroring for supported replicas, pipelines for managed copies, and streaming for events.","Document authority, freshness, failure behavior, lineage, movement, egress, and recovery for each connection.",["Shortcuts",learn.shortcuts],"Current","Fabric does not mean customers must immediately abandon their existing platforms. SQL Server, Snowflake, Databricks, Kafka, data lakes, and other systems can continue to exist. Fabric helps bring those systems into a unified experience, either by ingesting data, mirroring data, or connecting to data where it already lives. This allows customers to modernize without forcing a big-bang migration."),
+        hp("benefits","Lower Cost and Faster Insights",2,81,25,14,"The benefit area highlights lower platform sprawl and a shorter path from data to insight.","These are outcomes customers fund; features are only the means.","Shared administration, open data, reusable pipelines, semantic models, and governed discovery can reduce avoidable duplication and handoffs.","Measure a baseline. Cost and speed improvements depend on architecture, adoption, capacity, skills, and actual decommissioning.",["Fabric fundamentals",learn.fabric],"Illustrative","The first business benefit is cost and speed. When data is duplicated across many platforms, storage and operations costs grow. When teams spend time moving and reconciling data, insights slow down. Fabric helps reduce unnecessary duplication and simplifies the path from data to insight, so teams can focus more on business outcomes and less on plumbing."),
+        hp("security","Security, Governance, and Simplified Operations",28,82,44,10,"Security, governance, discovery, and administration span the platform rather than belonging to one workload.","Connected data creates value only when access, classification, lineage, audit, and compliance remain trustworthy.","Fabric combines Entra identity, tenant settings, workspace roles, item permissions, data controls, labels, lineage, and Purview integration.","Apply least privilege and test effective access at every layer; advanced Purview capabilities can require separate licensing.",["Security fundamentals",learn.security],"Current","The second business benefit is trust. Fabric provides a more unified approach to security, governance, discovery, and administration. This matters because AI and analytics are only useful when users can trust the data. With Fabric, organizations can create a more consistent governance model while still supporting different teams, domains, and workloads."),
+        hp("message","One Simple Message",74,81,23,14,"Fabric brings data, analytics, AI, and business insights into one integrated platform.","The concise destination helps customers align without pretending implementation is one click.","Start with an outcome, identify sources and consumers, choose access patterns, establish boundaries, then expand reusable data products.","Keep documentation and preview status current because Fabric evolves quickly, especially IQ and agent capabilities.",["Microsoft Fabric",learn.fabric],"Current","The simple message is this: Microsoft Fabric brings your data, analytics, AI, and business insights together in one unified platform. It helps customers move from disconnected tools and fragmented data toward a governed, intelligent, and business-ready data foundation.")
+      ]},
+      { id: "components", title: "Components", subtitle: "Workloads and IQ", image: "Designer (13).png", alt: "Microsoft Fabric component map showing OneLake, analytics workloads, Fabric IQ, ontology, graph, agents, outcomes, and personas.", points: [
+        hp("sources","Data Sources",2,11,12,22,"Databases, applications, files, APIs, IoT devices, and streams are common Fabric inputs.","Business questions cross structured, semi-structured, unstructured, batch, and event data.","Connect with Data Factory, gateways, mirroring, shortcuts, event streams, and APIs according to the source.","Validate credentials, network access, source impact, schema drift, and retry behavior.",["Data Factory",learn.factory],"Current","Let's begin with the data sources. In most enterprises, data does not live in one place. It comes from databases, business applications, files, Excel, APIs, IoT devices, and streaming platforms. Microsoft Fabric is designed to meet customers where their data already lives, then help bring that data into a unified analytics and AI experience."),
+        hp("lake","OneLake",16,10,80,17,"OneLake is shown above the workloads as the shared logical data foundation.","A common namespace improves discovery and lets compatible engines share open data without a proprietary copy per tool.","Data-bearing items live under workspaces; shortcuts reference supported external data and standard APIs expose authorized files.","Single source of truth is a governance goal, not automatic truth. Stewardship, quality, access, and authoritative ownership remain required.",["OneLake",learn.onelake],"Current","At the foundation of Microsoft Fabric is OneLake. Think of OneLake as OneDrive for all your organizational data. It provides a unified, governed data foundation where Fabric workloads can store, discover, and use data consistently. The important point is this: OneLake helps create one logical data foundation, while still allowing data to be organized by teams, workspaces, and business domains."),
+        hp("factory","Data Factory",9,33,11,29,"Data Factory provides connectors, pipelines, orchestration, scheduling, and low-code dataflows.","It coordinates repeatable movement and transformation across the estate.","Pipeline activities and Dataflow Gen2 execute against managed connections and Fabric destinations.","Design idempotency, incremental loads, retries, secrets, gateways, source throttling, and monitoring.",["Data Factory",learn.factory],"Current","The first major workload is Data Factory. This is where data movement and integration begin. Data Factory helps connect to different systems, ingest data from multiple sources, build ETL and ELT pipelines, and schedule repeatable data processes. In simple terms, Data Factory is the engine that helps bring data into Fabric in a controlled and automated way."),
+        hp("engineering","Data Engineering",21,33,11,29,"Data Engineering provides Spark, notebooks, jobs, environments, and Lakehouse preparation.","It supports code-first teams processing large file and table datasets.","Managed Spark sessions execute code against OneLake while environments package dependencies and configuration.","Monitor capacity, concurrency, dependency versions, quality checks, and efficient table writes.",["Data Engineering",learn.engineering],"Current","Next is Data Engineering. After data is brought into Fabric, it often needs to be cleaned, transformed, enriched, and prepared for analytics. Data Engineering gives technical teams tools such as Spark, notebooks, and data transformation capabilities. This is where raw data becomes reliable, reusable, and ready for downstream analytics, machine learning, and reporting."),
+        hp("lakehouse","Lakehouse",33,33,11,29,"Lakehouse combines a flexible file area with managed Delta tables and Spark-first authoring.","It supports raw through refined data without forcing every input into a relational schema immediately.","Files and Tables live in OneLake and a SQL analytics endpoint provides relational read access to supported tables.","Establish medallion boundaries, schema controls, maintenance, partitioning, and permissions.",["Lakehouse",learn.lakehouse],"Current","The Lakehouse is one of the most important concepts in Microsoft Fabric. It combines the flexibility of a data lake with the analytical structure of a data warehouse. A Lakehouse can store different types of data, support open formats such as Delta and Parquet, and serve both SQL-based analytics and AI or machine learning workloads. It is ideal when teams need flexibility and scale."),
+        hp("warehouse","Data Warehouse",45,33,11,29,"Warehouse is the T-SQL-oriented item for structured analytics and multi-table transactions.","SQL teams get familiar schemas, views, procedures, and relational behavior in a managed service.","Fabric Warehouse combines managed SQL execution with open Delta and Parquet foundations.","Model for query patterns, apply SQL security, monitor capacity, and distinguish SQL writes from Lakehouse Spark writes.",["Warehouse",learn.warehouse],"Current","The Data Warehouse is focused on structured business analytics. This is where organizations model curated business data for reporting, dashboards, and SQL-based analysis. It is optimized for familiar warehouse scenarios where teams need performance, structure, and trusted business reporting. For many customers, this is where finance, sales, operations, and executive reporting data becomes business-ready."),
+        hp("realtime","Real-Time Intelligence",57,33,11,29,"Real-Time Intelligence covers event discovery, ingestion, Eventhouse, KQL, dashboards, alerts, and actions.","Streaming scenarios need continuous detection instead of waiting for a batch refresh.","Real-Time Hub, event streams, KQL databases, Activator, and operations agents form complementary capabilities.","Latency is scenario-dependent. Plan volume, retention, ordering, alert noise, action safety, and capacity.",["Real-Time Intelligence",learn.realtime],"Current","Real-Time Intelligence is used when the business cannot wait for yesterday's data. It helps process streaming data, event data, telemetry, logs, and operational signals as they happen. This enables real-time dashboards, alerts, notifications, and operational insights. A good example is monitoring IoT devices, supply chain events, application logs, or inventory changes in real time."),
+        hp("science","Data Science",69,33,11,29,"Data Science provides notebooks, experiments, machine-learning models, and predictive workflows.","Scientists can work near governed engineering data rather than making disconnected extracts.","Fabric supports exploration, feature preparation, training, tracking, and scoring patterns.","Protect training data, evaluate bias and drift, manage dependencies, and validate outputs.",["Data Science",learn.science],"Current","Data Science brings machine learning and advanced analytics into the same Fabric environment. Data scientists can use Python, notebooks, experiments, model training, and scoring to build predictive solutions. Instead of extracting data into a separate environment, teams can work close to governed enterprise data and turn business history into predictions, recommendations, and AI-powered insights."),
+        hp("bi","Power BI",81,33,11,29,"Power BI supplies semantic models, reports, dashboards, measures, and governed self-service analytics.","It converts technical structures into reusable business definitions and decisions.","Direct Lake can read compatible Fabric data directly while semantic models define relationships, measures, metadata, and security.","Choose the Direct Lake mode carefully, design RLS, certify shared models, and monitor performance.",["Power BI",learn.powerbi],"Current","Power BI is the business intelligence and visualization layer of Microsoft Fabric. This is where data becomes dashboards, reports, KPIs, scorecards, and executive insights. Power BI helps business users understand what is happening, track performance, and make decisions. In Fabric, Power BI is not separate from the data platform - it becomes part of the same unified analytics experience."),
+        hp("iq","Fabric IQ",7,67,13,13,"Fabric IQ is the preview intelligence layer connecting business meaning and agent experiences.","It helps people and agents reason with concepts such as customer, order, product, and policy instead of raw table names.","Ontology, semantic models, graph, data agents, and operations agents participate in this evolving experience.","Fabric IQ is preview. Confirm region, capacity, permissions, cross-geo AI settings, and current limitations.",["Fabric IQ",learn.iq],"Preview","Now we move into Fabric IQ. Fabric IQ brings business context to data. Traditional data platforms understand tables, columns, and files. Fabric IQ is about helping people and AI understand business meaning - such as customers, orders, products, suppliers, policies, and actions. This is where Fabric starts moving from analytics platform to intelligent business platform."),
+        hp("ontology","Ontologies",22,67,13,13,"Ontology defines business entity types, properties, relationships, rules, and data bindings.","It creates a shared vocabulary for humans, analytics, and agents.","Ontologies can be authored directly and can also be generated from existing semantic models.","Ontology is preview. Govern ownership, naming, versions, bound data access, and change impact.",["Ontology",learn.ontology],"Preview","Ontology is the business knowledge model. It defines the business concepts, terms, relationships, properties, and rules that describe how the organization works. For example, a customer places an order, an order contains a product, and a store sells a product. Ontology gives humans and AI agents a shared language, so they can reason using business concepts instead of raw table names."),
+        hp("graph","Graph in Microsoft Fabric",38,67,13,13,"Graph represents and analyzes connected entities such as customers, contracts, products, and cases.","Relationship-heavy questions are cumbersome when users must manually discover every join.","Graph in Microsoft Fabric models OneLake data as nodes and edges and supports GQL querying; graph-powered reasoning through Fabric Data Agent is preview.","Core Graph modeling and querying are current. Verify regional availability, capacity cost, permissions, refresh behavior, and preview status before using AI-assisted graph reasoning.",["Graph in Microsoft Fabric",learn.graph],"Current","Graph is where relationships become first-class. Many business questions are not just about individual records - they are about connections. Which customer is linked to which contract? Which product is connected to which supplier? Which support case affects which renewal? Graph helps store, explore, and analyze these relationships so users and AI agents can understand how business entities are connected."),
+        hp("agents","Data Agents and Business Questions",53,65,44,18,"Data agents answer grounded questions, while the example model defines Customer places Order and Order contains Product.","Business verbs let users ask questions without knowing physical schema names.","Fabric Data Agent is generally available and translates intent into read-only queries against configured sources.","Use supported structured or table-backed sources, keep agent and data-source capacities in the same region, use English currently, and expect conversational results to be limited to 25 rows by 25 columns. Review permissions, DLP, prompt risks, answer quality, and human escalation.",["Data agents",learn.dataAgent],"Current","Finally, Data Agents use the context from Fabric data, semantic models, ontology, and graph to answer business questions. A user should not need to know every table, join, or technical schema. They should be able to ask questions like: why did sales drop, which customers are at risk, what products are trending, or show me real-time inventory alerts. The goal is to help business users get trusted answers from governed enterprise data.")
+      ]},
+      { id: "usecases", title: "Use cases", subtitle: "Industry patterns", image: "Designer (11).png", alt: "Industry use cases for retail, manufacturing, banking, healthcare, logistics, telecom, government, energy, graphs, agents, and real-time analytics.", points: [
+        hp("retail",practicalVoice(1).title,1,6,12,26,"Retail combines sales, inventory, promotion, customer, and store data.","A connected view supports stock, promotion, and location decisions.","Fabric can ingest and refine data, expose Power BI models, and apply real-time patterns to inventory events.","Protect customer data, align product and store keys, handle late transactions, and treat recommendations as support.",["Retail architecture",learn.retail],"Illustrative",practicalVoice(1).voicePrompt),
+        hp("manufacturing",practicalVoice(2).title,13,6,12,26,"Predictive maintenance combines telemetry, service history, parts, and operating context.","Earlier detection can reduce unplanned downtime.","Real-Time Intelligence processes telemetry while engineering and science build features and models.","Control false positives, sensor quality, model drift, edge outages, approvals, and safe actions.",["Connected factory",learn.factoryCase],"Illustrative",practicalVoice(2).voicePrompt),
+        hp("banking",practicalVoice(3).title,25,6,12,26,"Fraud scenarios correlate accounts, devices, transactions, identities, and behavior.","Connected patterns can reveal suspicious networks beyond one transaction.","Streaming, KQL, graph, notebooks, and models can feed governed investigation outputs.","Require explainability, privacy, segregation, monitoring, case review, and regulatory alignment.",["Fraud architecture",learn.fraud],"Illustrative",practicalVoice(3).voicePrompt),
+        hp("health",practicalVoice(4).title,37,6,12,26,"Patient journeys connect appointments, records, tests, treatments, and operational events.","Longitudinal context is more useful than isolated departmental records.","Fabric can integrate governed data, standardize entities, build semantic models, and present role-specific insights.","Enforce privacy, consent, residency, audit, minimum access, terminology mapping, and clinical validation.",["Healthcare architecture",learn.health],"Illustrative",practicalVoice(4).voicePrompt),
+        hp("supply",practicalVoice(5).title,49,6,12,26,"Supply-chain analysis tracks orders, facilities, vehicles, deliveries, and sensors.","Timely visibility identifies delays, route issues, stock risk, and cold-chain exceptions.","Real-Time Intelligence handles events while Lakehouse, Warehouse, and Power BI provide history and trends.","Design for event gaps, duplicates, device identity, geospatial quality, carrier boundaries, and escalation.",["Connected fleet",learn.fleet],"Illustrative",practicalVoice(5).voicePrompt),
+        hp("telecom",practicalVoice(6).title,61,6,12,26,"Telecom correlates towers, devices, customers, outages, and regions.","The goal is faster root-cause and customer-impact analysis.","Eventhouse and KQL process telemetry while ontology or graph connects assets, services, and customers.","Plan volume, retention, topology change, alarm noise, resilience, and privileged actions.",["ISP analytics",learn.telecom],"Illustrative",practicalVoice(6).voicePrompt),
+        hp("government",practicalVoice(7).title,73,6,12,26,"Citizen services connect departments, programs, cases, interactions, and outcomes.","A governed view can reduce repeated handoffs.","Domain workspaces, integration, semantic models, lineage, and role-based reporting support the pattern.","Address legal purpose, minimization, accessibility, retention, sovereignty, consent, and agency boundaries.",["Fabric security",learn.security],"Illustrative",practicalVoice(7).voicePrompt),
+        hp("energy",practicalVoice(8).title,85,6,12,26,"Energy scenarios monitor grid assets, sensors, weather, maintenance, and power conditions.","Continuous analysis supports anomaly detection and safer response.","Real-Time Intelligence handles telemetry; historical data supports forecasting and maintenance models.","Protect safety systems, edge resilience, time synchronization, identity, fail-safe actions, and human control.",["Energy architecture",learn.energy],"Illustrative",practicalVoice(8).voicePrompt),
+        hp("airline",practicalVoice(9).title,1,35,25,34,"The airline example connects aircraft, maintenance, engineers, airports, and flights.","Relationships make risk questions easier than manually searching many tables.","Ontology defines the entities and verbs; a data agent uses bound data to formulate a grounded answer.","Operational safety requires authoritative systems, qualified review, current data, explainability, and controlled workflows.",["Ontology",learn.ontology],"Preview example",practicalVoice(9).voicePrompt),
+        hp("knowledge",practicalVoice(10).title,27,35,24,34,"Customer, contract, product, support ticket, and opportunity form a knowledge graph.","Connected questions such as unresolved issues near renewal cross application boundaries.","Ontology can supply meaning, Graph in Microsoft Fabric can analyze relationships, and an authorized agent can provide a natural-language interface where supported.","This is an illustrative pattern. Entity resolution, provenance, permissions, duplicate identities, temporal validity, and preview AI integrations control trust.",["Graph in Microsoft Fabric",learn.graph],"Illustrative",practicalVoice(10).voicePrompt),
+        hp("agent",practicalVoice(11).title,51,35,24,34,"A user question is grounded by ontology, graph relationships, OneLake data, and controlled reasoning.","Grounding ties answers to enterprise facts and vocabulary rather than generic model memory.","Fabric Data Agent generates read-only queries against configured and authorized structured sources.","Use supported table-backed sources, English questions, same-region capacities, and bounded conversational results. Users must verify consequential answers and apply permissions, DLP, prompt defenses, and monitoring.",["Data agents",learn.dataAgent],"Current",practicalVoice(11).voicePrompt),
+        hp("logistics",practicalVoice(12).title,76,35,23,34,"IoT sensors feed event streams, Real-Time Intelligence, alerts, and an operations agent.","This is continuous operational detection rather than retrospective reporting.","An operations agent monitors one configured Eventhouse/KQL or ontology source, evaluates rule queries every five minutes, and can recommend or perform configured actions.","Actions use the creator's delegated identity when approved. Set thresholds, deduplication, escalation, action permissions, latency expectations, and human override.",["Operations agents",learn.operationsAgent],"Current",practicalVoice(12).voicePrompt),
+        hp("unified",practicalVoice(13).title,1,72,98,26,"Existing systems connect to OneLake, Lakehouse, Warehouse, Real-Time Intelligence, Power BI, and AI.","Fabric becomes an integrated analytics layer rather than another isolated destination.","Select components per workload while sharing identity, workspaces, capacity, catalog, governance, and access patterns.","Reference architectures require customization and validation for cost, latency, resilience, security, and adoption.",["Fabric overview",learn.fabric],"Illustrative",practicalVoice(13).voicePrompt)
+      ]},
+      { id: "semantic-model", title: "Semantic Model", subtitle: "Business-ready analytics", image: "Designer (15).png", alt: "Semantic model in Microsoft Fabric diagram showing raw data in OneLake, a semantic business layer, consumption tools, business outcomes, model entities, relationships, measures, hierarchies, and the Fabric data-to-insight flow.", points: [
+        hp("raw",semanticVoice(1).title,4,10,16,42,"The raw-data column represents databases, applications, files, IoT devices, streams, and OneLake before a business model is applied.","Technical data structures are optimized for systems and developers, not necessarily for consistent business analysis.","Fabric can bring governed data from Lakehouses, Warehouses, SQL sources, and other supported systems into a Power BI semantic model using supported storage and connectivity modes.","Confirm source ownership, refresh requirements, data quality, lineage, credentials, privacy, and effective permissions before modeling.",["Semantic models",learn.semantic],"Current",semanticVoice(1).voicePrompt),
+        hp("model",semanticVoice(2).title,23,10,26,42,"The semantic-model column shows business entities, relationships, measures, calculations, hierarchies, and the benefits of defining analytical logic once.","It translates technical schemas into understandable tables, relationships, measures, formats, descriptions, and security rules.","Power BI semantic models can use Import, DirectQuery, Direct Lake, or composite patterns as supported by the source and scenario. Since September 5, 2025, new Lakehouse, Warehouse, and Mirrored items no longer create default semantic models automatically; authors create the required model explicitly.","A model does not make source data correct automatically. Assign owners, certify shared models, manage changes, and test performance and security.",["Semantic models",learn.semantic],"Current",semanticVoice(2).voicePrompt),
+        hp("consumption",semanticVoice(3).title,51,10,22,42,"The consumption column shows Power BI, Excel, Fabric workloads, Data Science, Data Agents, Real-Time Intelligence, APIs, and applications reusing model definitions.","Reusable definitions reduce duplicated calculations and conflicting interpretations across consuming tools.","Authorized clients query the model through supported Power BI and Fabric interfaces while the model applies metadata, measures, and semantic-model security.","Compatibility and feature behavior vary by client. Validate permissions, export controls, build access, refresh, and query load for each consumption path.",["Power BI overview",learn.powerbi],"Current",semanticVoice(3).voicePrompt),
+        hp("outcomes",semanticVoice(4).title,76,10,20,42,"The outcome column highlights consistent metrics, trusted data, faster insights, and governed self-service analytics.","A shared model gives teams a common analytical contract instead of recreating metrics in every report.","Organizations publish, endorse, document, secure, and reuse semantic models across reports and governed self-service scenarios.","These outcomes depend on adoption and governance. A shared model is not automatically a single source of truth unless ownership, quality, and change control are maintained.",["Semantic models",learn.semantic],"Illustrative",semanticVoice(4).voicePrompt),
+        hp("definition",semanticVoice(5).title,3,54,27,34,"The lower-left panel defines a semantic model and contrasts technical source names with business-friendly concepts and metrics.","It gives analysts and business users a stable vocabulary for answering repeatable questions.","Model authors shape source fields into understandable structures, hide implementation details, add descriptions and formats, and define reusable DAX measures.","Keep domains bounded, avoid unnecessary complexity, document assumptions, and test model behavior with representative users and workloads.",["Semantic models",learn.semantic],"Current",semanticVoice(5).voicePrompt),
+        hp("entities",semanticVoice(6).title,31,54,7,34,"The Entities column lists recognizable analytical concepts such as Customer, Product, Order, Store, and Date.","Clear business concepts make fields easier to discover and reduce dependence on source-system names.","Authors select, rename, describe, format, organize, and secure the model tables and columns representing each concept.","Choose the correct grain and stable keys, avoid ambiguous duplicates, classify sensitive fields, and distinguish analytical tables from ontology entity types.",["Semantic models",learn.semantic],"Current",semanticVoice(6).voicePrompt),
+        hp("relationships",semanticVoice(7).title,38,54,11,34,"The Relationships column shows analytical filter paths such as Customer to Order, Order to Product, and Store to Product.","They let one definition of a business connection support many reports and measures.","Semantic models configure relationship keys, cardinality, filter direction, and active or inactive paths for supported analytical behavior.","Validate uniqueness, referential integrity, many-to-many scenarios, ambiguity, filter direction, and row-level security propagation.",["Semantic models",learn.semantic],"Current",semanticVoice(7).voicePrompt),
+        hp("measures",semanticVoice(8).title,49,54,7,34,"The Measures column contains reusable metrics such as Revenue, Profit, Sales Quantity, Discount Percentage, and Orders.","Central measures keep calculation logic consistent across reports and prevent every author from redefining important metrics.","Model authors create DAX measures with formatting, descriptions, display folders, and calculation context appropriate to the business definition.","Document business rules, validate totals and filter behavior, test performance, and assign metric ownership before certification.",["Semantic models",learn.semantic],"Current",semanticVoice(8).voicePrompt),
+        hp("hierarchies",semanticVoice(9).title,56,54,9,34,"The Hierarchies column shows guided drill paths for Date and Product, including Year, Quarter, Month, Category, and Subcategory.","They help users move between summary and detail without manually finding the next field.","Authors define ordered levels over model columns and expose them to reports and other compatible clients.","Use hierarchies that match real business navigation, sort levels correctly, handle incomplete paths, and avoid excessive or misleading drill structures.",["Semantic models",learn.semantic],"Current",semanticVoice(9).voicePrompt),
+        hp("fabric",semanticVoice(10).title,66,54,31,34,"The right-hand flow shows OneLake feeding the semantic business layer, which is then consumed by Power BI and other Fabric workloads.","This separates durable enterprise data from reusable analytical meaning and presentation.","Direct Lake can read compatible Fabric data directly, while Import and DirectQuery remain available for supported scenarios and requirements.","Choose storage mode based on source support, freshness, security, scale, capacity, and performance; validate current Direct Lake behavior and fallback conditions.",["Semantic models",learn.semantic],"Current",semanticVoice(10).voicePrompt),
+        hp("ontology",semanticVoice(11).title,3,90,94,9,"The key-takeaway band closes the lesson with the data-to-insight flow and provides the transition from semantic models to ontology.","Semantic models and ontologies both add meaning, but they serve different purposes and should not be treated as interchangeable.","Semantic models organize analytical tables, measures, relationships, and security. Fabric ontology defines business entity types, properties, relationships, rules, and data bindings for Fabric IQ experiences.","Ontology is preview in this training view. Semantic models are established analytical artifacts; verify current support when generating or connecting ontology experiences from them.",["Ontology",learn.ontology],"Current",semanticVoice(11).voicePrompt)
+      ]},
+      { id: "enterprise-graph", title: "Enterprise Graph", subtitle: "Connected business context", image: "Designer (14).png", alt: "Microsoft Fabric and enterprise graph diagram connecting Microsoft 365, business applications, operational data, OneLake, semantic models, people, projects, customers, products, meetings, documents, ontology, governance, AI consumers, analytics, and business outcomes.", points: [
+        hp("challenge",graphVoice(1).title,5,27,4,5,"The left column groups Microsoft 365, business applications, operational systems, APIs, web and IoT sources, and unstructured files that hold separate pieces of enterprise knowledge.","The records may be available, but their cross-system relationships are usually implicit, inconsistent, or difficult to discover.","Fabric connects supported data through ingestion, shortcuts, mirroring, APIs, and event patterns before governed analytical and graph experiences use it.","Inventory authoritative systems, identities, legal purpose, retention, residency, network paths, refresh expectations, and entity-resolution quality.",["Graph in Microsoft Fabric",learn.graph],"Current",graphVoice(1).voicePrompt),
+        hp("definition",graphVoice(2).title,35,39,4,5,"The central Enterprise Graph is the relationship layer connecting people, organizations, projects, customers, products, meetings, and documents.","It makes connections queryable and navigable instead of leaving them hidden inside application-specific joins and identifiers.","Graph in Microsoft Fabric represents connected OneLake data as nodes and edges for supported exploration, GQL querying, and analytical scenarios.","Core Graph modeling and querying are current; graph-powered AI reasoning through Fabric Data Agent is preview. Govern provenance, keys, access, refresh behavior, region, and capacity.",["Graph in Microsoft Fabric",learn.graph],"Current",graphVoice(2).voicePrompt),
+        hp("nodes",graphVoice(3).title,42,53,4,5,"Colored circles and symbols are nodes; labeled lines such as WORKS ON, MANAGES, DELIVERS, and REFERS TO are relationship edges.","This structure preserves business connections as first-class information rather than repeatedly reconstructing them in each query.","Graph mappings identify entity keys, properties, edge direction, and source bindings over governed enterprise data.","Validate stable identifiers, edge direction, cardinality, duplicates, temporal validity, deleted records, and permissions on both connected entities.",["Graph in Microsoft Fabric",learn.graph],"Current",graphVoice(3).voicePrompt),
+        hp("people",graphVoice(4).title,32,46,4,5,"The upper graph connects Person, Organization, Project, and Customer through ownership, employment, project, and management relationships.","These connections support questions about responsibility, contribution, customer impact, and organizational dependencies.","Graph queries traverse allowed relationships across mapped entities and can return paths or connected neighborhoods for analysis.","Define what each relationship means, when it is valid, which source is authoritative, and who may see employee or customer connections.",["Fabric Graph",learn.graph],"Illustrative",graphVoice(4).voicePrompt),
+        hp("documents",graphVoice(5).title,41,66,4,5,"The lower graph connects Meeting, Document, Project, and Product through includes, generates, refers to, and related paths.","Content becomes more useful when users can understand which activity produced it and which initiative or customer it supports.","Supported structured metadata and extracted identifiers can participate in graph mappings; unstructured content still requires governed preparation and grounding.","Protect confidential content, preserve source links and provenance, evaluate extraction quality, and prevent graph access from bypassing source permissions.",["Fabric Graph",learn.graph],"Illustrative",graphVoice(5).voicePrompt),
+        hp("context",graphVoice(6).title,64,51,4,5,"The graph benefit panel highlights context, dependencies, intuitive navigation, faster insight, and continuous updates.","Context explains how a fact relates to surrounding people, work, customers, products, events, and evidence.","Graph traversal and connected analytics can complement semantic measures, reports, notebooks, and grounded AI experiences.","Connected context is only trustworthy when identity resolution, source freshness, data quality, lineage, and access controls are trustworthy.",["Fabric Graph",learn.graph],"Illustrative",graphVoice(6).voicePrompt),
+        hp("copilot",graphVoice(7).title,80,29,4,5,"The Copilot and Agents panel represents AI experiences consuming connected context from authorized enterprise data.","Relationship-aware grounding can provide more relevant evidence than isolated keyword matches or generic model knowledge.","Graph-powered AI reasoning through Fabric Data Agent translates natural language into GQL against an authorized Graph source.","This Graph integration is preview. Evaluate answers, citations, permissions, prompt attacks, DLP, cross-geo processing, source limits, and human escalation.",["Data agents",learn.dataAgent],"Preview",graphVoice(7).voicePrompt),
+        hp("reasoning",graphVoice(8).title,80,48,4,5,"The analytics-consumer column shows Power BI, Data Science, and operational applications using connected data for investigation and decisions.","A connected question can follow a customer to projects, people, meetings, documents, products, and evidence without manually locating every join.","Graph query results can feed supported analytics and AI workflows while semantic models continue to provide governed analytical measures.","Reasoning must remain grounded in authorized data and reviewable evidence; consequential conclusions need domain validation.",["Fabric Graph",learn.graph],"Illustrative",graphVoice(8).voicePrompt),
+        hp("discovery",graphVoice(9).title,64,43,4,5,"The discovery panel beside the graph emphasizes finding relationships and dependencies that are difficult to see in separate systems.","Previously hidden paths can reveal ownership gaps, downstream impact, shared customers, duplicated effort, or operational dependencies.","Users explore connected neighborhoods and paths with supported Graph tooling and GQL queries over mapped data.","A discovered relationship is not automatically causal or material. Preserve provenance and require domain interpretation before action.",["Graph in Microsoft Fabric",learn.graph],"Current",graphVoice(9).voicePrompt),
+        hp("semantic",graphVoice(10).title,47,25,4,5,"The OneLake and Semantic Model band shows governed enterprise data and analytical business meaning above the graph.","Semantic models standardize analytical concepts and measures, while graph adds cross-entity traversal and relationship exploration.","Both can use governed Fabric data, but their modeling, query, security, and consumption behaviors remain distinct.","A semantic model doesn't automatically become a Graph item. Validate supported mapping, refresh, source keys, and security behavior.",["Semantic models",learn.semantic],"Current",graphVoice(10).voicePrompt),
+        hp("ontology",graphVoice(11).title,30,77,4,5,"The ontology and business-rules band defines the vocabulary and meaning used to interpret entities and relationships.","Ontology describes what concepts and verbs mean; the graph represents connected instances and supports traversal and analysis.","Fabric ontology and Graph are complementary capabilities that can participate in Fabric IQ scenarios according to current support.","Ontology is preview. Govern concept ownership, versions, rules, graph mappings, and change impact across dependent agents and analytics.",["Ontology",learn.ontology],"Preview",graphVoice(11).voicePrompt),
+        hp("fabric",graphVoice(12).title,23,12,4,5,"The upper flow connects Fabric ingestion and workloads to OneLake, Lakehouse, semantic models, and the Enterprise Graph.","It shows graph as part of a broader governed data and analytics platform rather than an isolated database.","Data Factory, Engineering, Warehouse, Science, Real-Time Intelligence, Power BI, OneLake, semantic models, ontology, and Graph play different roles in the end-to-end design.","Select only the components required by the use case and verify current Graph availability, capacity, region, source support, latency, and security.",["Microsoft Fabric",learn.fabric],"Illustrative",graphVoice(12).voicePrompt),
+        hp("outcomes",graphVoice(13).title,73,78,4,5,"The business-value panel summarizes 360-degree understanding, better decisions, faster discovery, collaboration, and AI readiness.","These are the outcomes organizations seek from connected context, not automatic guarantees from deploying graph technology.","Governed graph data can support connected analytics, investigation, impact analysis, applications, and grounded AI experiences.","Measure a baseline and validate adoption, data quality, operating ownership, security, performance, and actual decision improvement.",["Fabric Graph",learn.graph],"Illustrative",graphVoice(13).voicePrompt),
+        hp("analogy",graphVoice(14).title,45,89,4,5,"The legend distinguishes entity nodes, relationship edges, direct paths, and indirect or derived paths, providing a compact map-reading key.","The visual recap separates three responsibilities: analytical definitions, business rules and meaning, and connected enterprise reality.","Semantic models provide reusable analytical definitions; ontology provides vocabulary and rules; graph maps and navigates connected instances.","Treat the analogy as a teaching aid. Real implementations require explicit mappings, source authority, permissions, lineage, quality controls, and current product validation.",["Fabric Graph",learn.graph],"Illustrative",graphVoice(14).voicePrompt)
+      ]},
+      { id: "ontology", title: "Ontology", subtitle: "Meaning for people and AI", image: "Designer (10).png", alt: "Ontology explainer comparing raw tables with business entities, properties, relationships, rules, graphs, and agents.", points: [
+        hp("raw",ontologyVoice(1).title,2,12,22,38,"Raw tables expose rows, columns, IDs, and schemas for customers, orders, products, and stores.","An AI system cannot safely assume what every key, status, or relationship means to the business.","Metadata, semantic models, documentation, and ontology contribute different layers of meaning.","Ontology does not repair poor data automatically; keys, quality, lineage, access, and stewardship remain prerequisites.",["Ontology",learn.ontology],"Preview",ontologyVoice(1).voicePrompt),
+        hp("meaning",ontologyVoice(2).title,25,12,24,38,"Customer, Order, Product, and Store become entity types connected by places, contains, and sold by.","Business language is reusable and easier to interpret than implementation-specific schema names.","Entity types bind to data, properties describe them, relationships connect them, and rules constrain behavior.","Define owners, versions, cardinality, temporal meaning, and impact when sources or vocabulary change.",["Ontology",learn.ontology],"Preview",ontologyVoice(2).voicePrompt),
+        hp("entity",ontologyVoice(3).title,51,17,45,9,"An entity type is a blueprint such as Customer or Product; an entity instance is one concrete customer or product.","Distinguishing type from instance gives people and agents a stable vocabulary.","Fabric ontology defines types and binds instances to governed source keys and fields.","Choose durable identifiers, lifecycle, ownership, and avoid duplicate concepts.",["Ontology entities",learn.ontology],"Preview",ontologyVoice(3).voicePrompt),
+        hp("property",ontologyVoice(4).title,51,28,37,10,"Properties are attributes such as customer region or product price and category.","They make entities filterable, comparable, and describable.","Properties bind business names to source fields or expressions.","Classify sensitive fields, standardize types and units, define null behavior, and enforce access.",["Ontology properties",learn.ontology],"Preview",ontologyVoice(4).voicePrompt),
+        hp("rules",ontologyVoice(5).title,89,27,8,26,"Rules express business logic and constraints governing data and relationships.","They capture what is valid, expected, derived, or exceptional.","Rules contribute governed context for interpretation and agent reasoning.","Assign owners, test changes, document exceptions, and keep generated actions behind operational controls.",["Ontology rules",learn.ontology],"Preview",ontologyVoice(5).voicePrompt),
+        hp("relations",ontologyVoice(6).title,51,39,37,13,"Customer places Order, Order contains Product, and Store sells Product are explicit relationships.","These verbs enable connected questions and make ontology more than renamed columns.","Relationships bind keys, direction, and cardinality so graph and agents can traverse meaningful paths.","Validate referential quality, many-to-many behavior, history, source authority, and access to both sides.",["Ontology relationships",learn.ontology],"Preview",ontologyVoice(6).voicePrompt),
+        hp("iq",ontologyVoice(7).title,2,53,57,21,"Ontology, semantic models, graph, data agents, and operations agents form the pictured intelligence layer.","Each solves a different problem: vocabulary, measures, connections, questions, or real-time monitoring.","Ontologies can be generated from semantic models; graph analyzes connections; agents consume authorized context.","Fabric IQ and ontology are preview. Semantic models are explicitly created. Verify sources, regions, capacity, and AI settings.",["Fabric IQ",learn.iq],"Preview",ontologyVoice(7).voicePrompt),
+        hp("retail",ontologyVoice(8).title,60,53,38,22,"Raw customer, order, product, store, and inventory tables are mapped to a business model and question.","Users can ask in business language instead of locating schemas and writing joins.","Ontology identifies entities and relationships; a data agent generates a grounded operation against allowed data.","Definitions must be unambiguous, data current, permissions enforced, and answers reviewable.",["Data agents",learn.dataAgent],"Preview",ontologyVoice(8).voicePrompt),
+        hp("compare",ontologyVoice(9).title,2,76,23,19,"Ontology is the blueprint of meaning; graph is connected instance data and relationship analysis.","They are complementary, not interchangeable.","Ontology is preview, while core Graph in Microsoft Fabric modeling and GQL querying are current.","Track provenance, permissions, refresh, ontology preview status, and deterministic versus AI-generated queries.",["Graph in Microsoft Fabric",learn.graph],"Preview",ontologyVoice(9).voicePrompt),
+        hp("grounding",ontologyVoice(10).title,25,76,36,19,"SAP, Salesforce, Snowflake, Kafka, and BI data participate through OneLake foundations.","Ontology needs trustworthy enterprise data to be useful.","Data may be copied, mirrored, streamed, or referenced before concepts are bound and consumed.","Not every path is zero-copy; evaluate ownership, egress, latency, residency, identity, and availability.",["OneLake shortcuts",learn.shortcuts],"Current",ontologyVoice(10).voicePrompt),
+        hp("library",ontologyVoice(11).title,61,76,37,23,"Data is the books, ontology is organization and meaning, graph is connections, and the agent is the librarian.","The analogy separates responsibilities and shows why an agent alone does not create enterprise understanding.","Build from governed data outward: define concepts, validate relationships, then add agents for bounded workflows.","Real systems still need access, quality, lineage, capacity, monitoring, and accountable human decisions.",["Fabric IQ",learn.iq],"Preview",ontologyVoice(11).voicePrompt)
+      ]}
+    ];
+    const architecture = [
+      { name: "Microsoft Entra tenant", subtitle: "Identity and organizational boundary", scope: "Organization", owner: "Tenant administrator", cost: "No Fabric compute allocation", security: "Identity, tenant settings, audit", examples: "Users, groups, service principals", detail: "The tenant is the top-level boundary. OneLake is created logically for the tenant and Fabric administration applies organization-wide policy here." },
+      { name: "OneLake", subtitle: "One logical data lake per tenant", scope: "Tenant-wide namespace", owner: "Fabric service + tenant admins", cost: "Storage and operations", security: "Central discovery with explicit access", examples: "Workspace/item paths, shortcuts", detail: "OneLake abstracts the underlying storage estate and exposes a unified hierarchical namespace. One lake does not mean every user can read every dataset." },
+      { name: "Capacity", subtitle: "Shared pool of capacity units", scope: "Assigned workspaces", owner: "Capacity administrator", cost: "SKU / billing model", security: "Admin and workload controls", examples: "F SKUs, trial capacity", detail: "Capacity supplies the compute currency used by Fabric engines. Work is scheduled onto service-managed resources and charged against the assigned capacity." },
+      { name: "Workspace", subtitle: "Team and lifecycle boundary", scope: "Project, domain, or product", owner: "Workspace admins and members", cost: "Consumes assigned capacity", security: "Roles, identity, private link", examples: "Finance analytics, IoT operations", detail: "A workspace organizes items, collaboration, deployment, access, and network controls. Multiple workspaces can use one capacity." },
+      { name: "Items", subtitle: "Usable Fabric artifacts", scope: "Inside a workspace", owner: "Creators and item owners", cost: "Storage + executed operations", security: "Item and data permissions", examples: "Lakehouse, warehouse, notebook, pipeline", detail: "Items are the concrete things teams build. Some store data, some define logic, and some expose analytical experiences." },
+      { name: "Workloads and engines", subtitle: "Persona-specific execution", scope: "Across items", owner: "Platform and workload teams", cost: "Capacity consumption", security: "Workload-specific enforcement", examples: "Spark, T-SQL, KQL, Power BI", detail: "Different engines retain specialized authoring and execution models while converging on shared data, governance, and capacity foundations." }
+    ];
+    const methods = [
+      { id: "copy", name: "Copy / ingest", moves: "Yes", freshness: "Scheduled or event-driven", ownership: "Fabric copy", best: "Transformation, retention, isolation", text: "Pipelines, dataflows, notebooks, or SQL load data into Fabric-managed storage. Choose this when the target must be independently shaped, retained, or governed." },
+      { id: "shortcut", name: "Shortcut", moves: "No", freshness: "Reads source state", ownership: "Remains at source", best: "Virtualize existing data", text: "A symbolic reference makes external or cross-workspace data appear in OneLake. Performance, egress, caching, and source availability still matter." },
+      { id: "mirror", name: "Mirror", moves: "Replicates changes", freshness: "Near-real-time, source dependent", ownership: "Source + managed replica", best: "Operational databases", text: "Change replication maintains an analytics-ready representation in OneLake. It is a read-oriented analytical copy, not a write-back mechanism." },
+      { id: "share", name: "External share", moves: "No", freshness: "Reads provider data", ownership: "Provider tenant", best: "Cross-tenant collaboration", text: "The provider shares selected data without handing over a duplicate. The recipient accepts the invitation and places a reference in their own OneLake hierarchy." }
+    ];
+    const workloads = [
+      ["Data Factory", "INGEST", "Pipelines, connectors, dataflows, orchestration, and transformation."],
+      ["Data Engineering", "SPARK", "Lakehouses, notebooks, jobs, environments, and large-scale preparation."],
+      ["Data Science", "ML", "Experiments, models, notebooks, Data Wrangler, and predictive analysis."],
+      ["Data Warehouse", "T-SQL", "Relational warehousing, multi-table transactions, views, and stored procedures."],
+      ["Databases", "SQL", "Operational SQL database experiences integrated with the Fabric estate."],
+      ["Real-Time Intelligence", "KQL", "Event streams, Eventhouse, telemetry exploration, alerting, and actions."],
+      ["Power BI", "DAX", "Semantic models, Direct Lake, reports, governance, and business consumption."],
+      ["Copilot", "AI", "Assistance for code, queries, models, reports, summaries, and investigation."],
+      ["Fabric IQ", "PREVIEW", "Evolving ontology, graph, agent, and operational intelligence capabilities."]
+    ];
+    const personas = {
+      executive: { title: "Executive sponsor", why: "Reduce platform fragmentation and shorten the path from governed data to decisions.", focus: ["Business outcomes and adoption", "Operating model and ownership", "Capacity economics and risk"], next: "Overview → Architecture → Adoption" },
+      architect: { title: "Solution architect", why: "Design tenant, capacity, workspace, data, integration, and security boundaries as one system.", focus: ["OneLake and open formats", "Workspace topology", "Network and identity controls"], next: "Architecture → Open data → Security" },
+      engineer: { title: "Data engineer", why: "Land, transform, test, and publish reliable data products using Spark, pipelines, and Lakehouse patterns.", focus: ["Shortcuts and mirroring", "Delta tables and V-Order", "Medallion implementation"], next: "Open data → Data access → Workloads" },
+      scientist: { title: "Data scientist", why: "Explore governed data, engineer features, train models, and collaborate through notebooks and environments.", focus: ["Lakehouse and notebooks", "Environment reproducibility", "Model lifecycle"], next: "Open data → Workloads → Capacity" },
+      analyst: { title: "BI analyst", why: "Build governed semantic models and fast reports without duplicating every dataset into import storage.", focus: ["Direct Lake modes", "Semantic-model security", "Gold-layer design"], next: "Workloads → Security → Adoption" },
+      admin: { title: "Fabric administrator", why: "Operate a secure, observable tenant while enabling teams to move independently.", focus: ["Tenant and capacity settings", "Private links and outbound access", "Metrics, audit, and lineage"], next: "Capacity → Security → Sources" }
+    };
+    const glossary = {
+      "OneLake": "The tenant-wide logical data lake and hierarchical namespace used by Microsoft Fabric.",
+      "Capacity unit": "The shared compute currency used to measure Fabric workload consumption.",
+      "Workspace": "A collaboration, access, lifecycle, and item-management boundary assigned to a capacity.",
+      "Item": "A Fabric artifact such as a lakehouse, warehouse, notebook, pipeline, semantic model, or eventhouse.",
+      "Delta Lake": "An open table format that combines Parquet files with a transaction log for reliable table operations.",
+      "Parquet": "An open, compressed columnar file format optimized for analytical reads.",
+      "Delta log": "Transaction metadata that records table versions, schema, files, and commits.",
+      "V-Order": "A Fabric write-time optimization for Parquet layout and analytical scan performance.",
+      "Shortcut": "A OneLake reference to data stored elsewhere, avoiding an up-front copy.",
+      "Mirroring": "Change replication that maintains an analytics-ready copy of supported operational data in OneLake.",
+      "Direct Lake": "A Power BI storage mode that reads Fabric data directly rather than routinely importing it or translating every query through DirectQuery.",
+      "Semantic model": "The business-facing analytical layer containing tables, relationships, measures, security, and metadata used by Power BI.",
+      "KQL": "Kusto Query Language, optimized for high-volume event, log, and time-series analysis.",
+      "Medallion architecture": "A progressive data refinement pattern commonly described as bronze, silver, and gold layers.",
+      "RLS": "Row-level security, which filters data according to the current user or role.",
+      "Private link": "Private network access that exposes a service through an endpoint in a virtual network rather than the public internet."
+      ,"Fabric IQ": "A preview intelligence layer that brings business meaning, connected data, and agent experiences together in Microsoft Fabric."
+      ,"Ontology": "A governed model of business entity types, properties, relationships, rules, and bindings to data."
+      ,"Entity type": "The blueprint for a business concept such as Customer, Product, Order, or Store."
+      ,"Entity instance": "A concrete occurrence of an entity type, such as one specific customer or product."
+      ,"Property": "A descriptive attribute of an entity type, such as customer region or product category."
+      ,"Relationship": "A meaningful connection between entity types or instances, such as Customer places Order."
+      ,"Rule": "Governed business logic or a constraint describing valid, expected, derived, or exceptional behavior."
+      ,"Graph": "A connected data structure used to store, traverse, and analyze relationships among entities."
+      ,"Data agent": "An AI-assisted Fabric experience that answers grounded analytical questions over configured and authorized data sources."
+      ,"Operations agent": "A Fabric agent that monitors real-time conditions and can perform configured operational actions."
+      ,"Eventhouse": "A Real-Time Intelligence item for high-volume event data and KQL-based analytics."
+      ,"Activator": "A Real-Time Intelligence capability for detecting conditions and triggering alerts or actions."
+    };
+    const sources = [
+      ["John Savill: Microsoft Fabric Overview", videoUrl, "video"],
+      ["What is Microsoft Fabric?", "https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview", "current"],
+      ["OneLake overview", "https://learn.microsoft.com/en-us/fabric/onelake/onelake-overview", "current"],
+      ["OneLake security", "https://learn.microsoft.com/en-us/fabric/onelake/security/get-started-security", "current"],
+      ["Workspaces", "https://learn.microsoft.com/en-us/fabric/fundamentals/workspaces", "current"],
+      ["Lakehouse overview", "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview", "current"],
+      ["Lakehouse and Delta tables", "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-and-delta-tables", "current"],
+      ["OneLake shortcuts", "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts", "current"],
+      ["Iceberg tables in OneLake", "https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables", "current"],
+      ["OneLake API access", "https://learn.microsoft.com/en-us/fabric/onelake/onelake-access-api", "current"],
+      ["Workspace-level private links", "https://learn.microsoft.com/en-us/fabric/security/security-workspace-level-private-links-overview", "current"],
+      ["Fabric lineage", "https://learn.microsoft.com/en-us/fabric/governance/lineage", "current"],
+      ["Direct Lake overview", "https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview", "current"],
+      ["Copilot in Fabric", "https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-fabric-overview", "current"],
+      ["Fabric IQ", "https://learn.microsoft.com/en-us/fabric/iq/", "preview"],
+      ["Ontology overview", "https://learn.microsoft.com/en-us/fabric/iq/ontology/overview", "preview"],
+      ["Graph in Microsoft Fabric", "https://learn.microsoft.com/en-us/fabric/graph/overview", "current"],
+      ["Semantic models", "https://learn.microsoft.com/en-us/fabric/data-warehouse/semantic-models", "current"],
+      ["Data agents", "https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent", "current"],
+      ["Operations agents", "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent", "current"],
+      ["Fabric trial", "https://learn.microsoft.com/en-us/fabric/fundamentals/fabric-trial", "current"],
+      ["Fabric pricing", "https://azure.microsoft.com/en-us/pricing/details/microsoft-fabric/", "current"]
+    ];
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(COURSE_KEY) || "{}");
+        const { answers, ...current } = saved;
+        return { completed: [], persona: "overview", visitedHotspots: [], narration: false, speechRate: "1", voice: "", ...current, completed: (current.completed || []).filter(id => chapters.some(([chapterId]) => chapterId === id)) };
+      }
+      catch { return { completed: [], persona: "overview", visitedHotspots: [], narration: false, speechRate: "1", voice: "" }; }
+    }
+    function saveState() { localStorage.setItem(COURSE_KEY, JSON.stringify(state)); updateProgress(); }
+    function announce(text) { document.getElementById("announcer").textContent = text; }
+
+    let activeDiagram = 0;
+    let activeHotspot = 0;
+    let diagramZoom = 1;
+    let hoverTimer = 0;
+    let speechToken = 0;
+    let speechPaused = false;
+    let selectedVoice = null;
+    function hotspotKey(diagramIndex, pointIndex) { return `${diagramLessons[diagramIndex].id}:${diagramLessons[diagramIndex].points[pointIndex].id}`; }
+    function pointParagraphs(point) {
+      if (point.voicePrompt) return [point.voicePrompt];
+      return [
+        `What you are looking at. ${point.what}`,
+        `Why it matters. ${point.why}`,
+        `How Microsoft Fabric implements it. ${point.implementation}`,
+        `Operational and security considerations. ${point.operations}`,
+        `Where to learn more. Open the linked ${point.source[0]} documentation in this lesson panel. Product status: ${point.status}.`
+      ];
+    }
+    function statusClass(status) {
+      const value = status.toLowerCase();
+      if (value.includes("preview")) return "preview";
+      if (value.includes("illustrative")) return "illustrative";
+      return "current";
+    }
+    function renderDiagramTabs() {
+      document.getElementById("lesson-tabs").innerHTML = diagramLessons.map((lesson, index) => `<button type="button" role="tab" id="visual-lesson-tab-${index}" aria-controls="visual-lesson-panel" aria-selected="${index === activeDiagram}" tabindex="${index === activeDiagram ? 0 : -1}" data-diagram="${index}"><strong>${index + 1}. ${lesson.title}</strong><br><small>${lesson.subtitle}</small></button>`).join("");
+    }
+    function renderDiagram() {
+      const lesson = diagramLessons[activeDiagram];
+      renderDiagramTabs();
+      const image = document.getElementById("lesson-image");
+      image.src = lesson.image;
+      image.alt = lesson.alt;
+      document.getElementById("diagram-stage").style.width = `${diagramZoom * 100}%`;
+      document.getElementById("hotspot-layer").innerHTML = lesson.points.map((point, index) => {
+        const [x,y,w,h] = point.rect;
+        const visited = state.visitedHotspots.includes(hotspotKey(activeDiagram, index));
+        const edge = x < 12 ? "edge-left" : x + w > 88 ? "edge-right" : "";
+        return `<button class="hotspot ${edge} ${index === activeHotspot ? "selected" : ""} ${visited ? "visited" : ""}" type="button" data-hotspot="${index}" data-label="${point.title}" data-number="${index + 1}" aria-label="Topic ${index + 1}: ${point.title}" ${index === activeHotspot ? "aria-current=\"true\"" : ""} style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`;
+      }).join("");
+      document.getElementById("hotspot-list").innerHTML = lesson.points.map((point, index) => `<button type="button" class="${index === activeHotspot ? "active" : ""}" data-list-hotspot="${index}" ${index === activeHotspot ? "aria-current=\"true\"" : ""}>${index + 1}. ${point.title}</button>`).join("");
+      document.getElementById("diagram-outline").innerHTML = lesson.points.map(point => `<li><strong>${point.title}:</strong> ${point.what} ${point.why}</li>`).join("");
+      renderSelectedLesson();
+    }
+    function renderSelectedLesson(speakingParagraph = -1) {
+      const lesson = diagramLessons[activeDiagram];
+      const point = lesson.points[activeHotspot];
+      const nextIndex = (activeHotspot + 1) % lesson.points.length;
+      const nextPoint = lesson.points[nextIndex];
+      const paragraphs = pointParagraphs(point);
+      const technicalContext = point.voicePrompt ? `<details class="text-outline"><summary>Technical context and considerations</summary><p><strong>What this shows:</strong> ${point.what}</p><p><strong>How Fabric supports it:</strong> ${point.implementation}</p><p><strong>Operational guidance:</strong> ${point.operations}</p></details>` : "";
+      const ontologyPlayground = lesson.id === "ontology" ? `<div class="lesson-resource"><div><span class="badge preview">Preview tool</span><h3>Ontology Playground (Preview)</h3><p>Explore ontology concepts interactively with the catalogue, designer, inspector, GraphQuests, and query tools.</p></div><a class="secondary" href="https://microsoft.github.io/Ontology-Playground/" target="_blank" rel="noreferrer">Open interactive explorer <span aria-hidden="true">↗</span></a></div>` : "";
+      const panel = document.getElementById("visual-lesson-panel");
+      panel.setAttribute("aria-labelledby", `visual-lesson-tab-${activeDiagram}`);
+      panel.innerHTML = `<div class="label-row"><span class="badge ${statusClass(point.status)}">${point.status}</span><span class="badge">Topic ${activeHotspot + 1} of ${lesson.points.length}</span><button class="next-topic" type="button" id="next-topic" aria-label="Next topic: ${nextPoint.title}" title="Next: ${nextPoint.title}">Next <span aria-hidden="true">→</span></button></div><h3>${point.title}</h3><p class="lesson-summary">${point.why}</p><div class="speech-progress" id="visual-speech-progress">${state.narration ? "Voice enabled. Hover, focus, or use Replay." : "Voice is off. Enable narration or read below."}</div><div class="button-row"><button class="secondary" type="button" id="replay-lesson">↻ Replay lesson</button><button class="secondary" type="button" id="pause-lesson">Ⅱ Pause / resume</button></div><div class="transcript">${paragraphs.map((text,index) => `<button type="button" class="${index === speakingParagraph ? "speaking" : ""}" data-speak-paragraph="${index}" aria-label="Replay transcript paragraph ${index + 1}">${text}</button>`).join("")}</div>${technicalContext}${ontologyPlayground}<h3>Official reference</h3><ul class="lesson-sources"><li><a href="${point.source[1]}" target="_blank" rel="noreferrer">${point.source[0]} ↗</a></li></ul><p><small>Reviewed July 2026. Examples and benefits are illustrative; verify current product documentation, region, capacity, licensing, and preview status.</small></p>`;
+    }
+    function selectHotspot(index, speak = false) {
+      const lesson = diagramLessons[activeDiagram];
+      activeHotspot = (index + lesson.points.length) % lesson.points.length;
+      const key = hotspotKey(activeDiagram, activeHotspot);
+      if (!state.visitedHotspots.includes(key)) state.visitedHotspots.push(key);
+      renderDiagram();
+      saveState();
+      if (speak && state.narration) speakPoint(activeDiagram, activeHotspot);
+      announce(`${lesson.points[activeHotspot].title} selected`);
+    }
+    function setDiagram(index) {
+      stopSpeech(); activeDiagram = index; activeHotspot = 0; diagramZoom = 1; renderDiagram();
+      document.getElementById("diagram-viewport").scrollTo({ top: 0, left: 0 });
+    }
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = speechSynthesis.getVoices().filter(voice => voice.lang.toLowerCase().startsWith("en"));
+      const select = document.getElementById("voice-select");
+      select.innerHTML = `<option value="">Default English voice</option>` + voices.map(voice => `<option value="${voice.name}" ${state.voice === voice.name ? "selected" : ""}>${voice.name} (${voice.lang})</option>`).join("");
+      selectedVoice = voices.find(voice => voice.name === state.voice) || voices[0] || null;
+    }
+    function updateNarrationStatus() {
+      const status = document.getElementById("narration-status");
+      const supported = "speechSynthesis" in window;
+      if (!supported) state.narration = false;
+      status.classList.toggle("enabled", state.narration);
+      status.querySelector("span:last-child").textContent = !supported ? "Narration unavailable in this browser" : state.narration ? "Narration enabled" : "Narration is off";
+      document.getElementById("enable-narration").textContent = state.narration ? "🔊 Disable narration" : "▶ Enable narration";
+      document.getElementById("enable-narration").setAttribute("aria-pressed", String(state.narration));
+      ["enable-narration", "voice-select", "speech-rate"].forEach(id => document.getElementById(id).disabled = !supported);
+    }
+    function enableNarration() {
+      if (!("speechSynthesis" in window)) { announce("Speech synthesis is not available in this browser"); return; }
+      state.narration = true; saveState(); updateNarrationStatus(); speakPoint(activeDiagram, activeHotspot);
+    }
+    function stopSpeech() {
+      speechToken++;
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      speechPaused = false;
+      document.querySelectorAll(".transcript button").forEach(button => button.classList.remove("speaking"));
+      const progress = document.getElementById("visual-speech-progress");
+      if (progress) progress.textContent = "Narration stopped.";
+    }
+    function speakPoint(diagramIndex, pointIndex, onlyParagraph = null) {
+      if (!state.narration || !("speechSynthesis" in window)) return;
+      stopSpeech();
+      const token = speechToken;
+      const point = diagramLessons[diagramIndex].points[pointIndex];
+      const all = pointParagraphs(point);
+      const queue = onlyParagraph === null ? all.map((text,index) => ({text,index})) : [{ text: all[onlyParagraph], index: onlyParagraph }];
+      const speakNext = position => {
+        if (token !== speechToken || position >= queue.length) {
+          const progress = document.getElementById("visual-speech-progress");
+          if (token === speechToken && progress) progress.textContent = "Lesson complete. Choose another hotspot or replay.";
+          return;
+        }
+        const entry = queue[position];
+        renderSelectedLesson(entry.index);
+        const progress = document.getElementById("visual-speech-progress");
+        if (progress) progress.textContent = `Speaking paragraph ${position + 1} of ${queue.length}.`;
+        const utterance = new SpeechSynthesisUtterance(entry.text);
+        utterance.lang = "en-US"; utterance.rate = Number(state.speechRate || 1);
+        if (selectedVoice) utterance.voice = selectedVoice;
+        utterance.onend = () => speakNext(position + 1);
+        utterance.onerror = event => { if (event.error !== "canceled" && progress) progress.textContent = `Narration error: ${event.error}. The complete text remains available.`; };
+        speechSynthesis.speak(utterance);
+      };
+      speakNext(0);
+    }
+    function pauseResumeSpeech() {
+      if (!("speechSynthesis" in window)) return;
+      if (speechPaused) { speechSynthesis.resume(); speechPaused = false; }
+      else { speechSynthesis.pause(); speechPaused = true; }
+      const progress = document.getElementById("visual-speech-progress");
+      if (progress) progress.textContent = speechPaused ? "Narration paused." : "Narration resumed.";
+    }
+    function scheduleHotspot(index) {
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => selectHotspot(index, true), 700);
+    }
+
+    function renderNavigation() {
+      const nav = document.getElementById("chapter-nav");
+      const mobile = document.getElementById("mobile-nav");
+      nav.innerHTML = chapters.map(([id, label], index) => `<a href="#${id}" data-nav="${id}"><span class="${state.completed.includes(id) ? "done" : ""}">${state.completed.includes(id) ? "✓" : String(index + 1).padStart(2, "0")}</span><span>${label}</span></a>`).join("");
+      mobile.innerHTML = chapters.map(([id, label]) => `<option value="${id}">${label}</option>`).join("");
+    }
+    function renderScene(mode = "after") {
+      document.querySelectorAll("[data-scene]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.scene === mode)));
+      document.getElementById("silo-scene").innerHTML = mode === "before"
+        ? `<div class="silos"><div class="silo"><strong>Team A</strong><span class="stack-chip">SQL warehouse</span><span class="stack-chip">Copy A</span><small>ETL + local governance</small></div><div class="silo"><strong>Team B</strong><span class="stack-chip">Spark lake</span><span class="stack-chip">Copy B</span><small>Conversion + stale risk</small></div><div class="silo"><strong>Team C</strong><span class="stack-chip">BI extract</span><span class="stack-chip">Copy C</span><small>Refresh + reconciliation</small></div></div>`
+        : `<div class="unified"><div class="engines"><div class="engine">Spark</div><div class="engine">T-SQL</div><div class="engine">KQL</div><div class="engine">Power BI</div></div><div class="lake"><strong>OneLake</strong><p>One logical namespace · governed access · shared discovery</p><div class="format-line">Delta Lake + Parquet + open APIs</div></div><div class="engines"><div class="engine">Shortcuts</div><div class="engine">Mirroring</div><div class="engine">Pipelines</div><div class="engine">External sharing</div></div></div>`;
+    }
+    function renderArchitecture(selected = 1) {
+      document.getElementById("arch-stack").innerHTML = architecture.map((layer, index) => `<button class="arch-layer ${index === selected ? "active" : ""}" type="button" data-layer="${index}" aria-pressed="${index === selected}"><strong>${layer.name}</strong><small>${layer.subtitle}</small></button>`).join("");
+      const layer = architecture[selected];
+      document.getElementById("arch-detail").innerHTML = `<div class="eyebrow">Selected layer</div><h3>${layer.name}</h3><p>${layer.detail}</p><div class="fact-list"><div class="fact"><small>Scope</small><strong>${layer.scope}</strong></div><div class="fact"><small>Primary owner</small><strong>${layer.owner}</strong></div><div class="fact"><small>Cost lens</small><strong>${layer.cost}</strong></div><div class="fact"><small>Security lens</small><strong>${layer.security}</strong></div></div><p><strong>Examples:</strong> ${layer.examples}</p>`;
+    }
+    function renderMethods(selected = 0) {
+      document.getElementById("method-picker").innerHTML = methods.map((method, index) => `<button type="button" role="tab" id="method-tab-${index}" aria-controls="method-detail" data-method="${index}" class="${index === selected ? "active" : ""}" aria-selected="${index === selected}" tabindex="${index === selected ? 0 : -1}">${method.name}</button>`).join("");
+      const method = methods[selected];
+      const detail = document.getElementById("method-detail");
+      detail.setAttribute("role", "tabpanel");
+      detail.setAttribute("aria-labelledby", `method-tab-${selected}`);
+      detail.innerHTML = `<h3>${method.name}</h3><p>${method.text}</p><div class="method-facts"><div class="fact"><small>Moves data?</small><strong>${method.moves}</strong></div><div class="fact"><small>Freshness</small><strong>${method.freshness}</strong></div><div class="fact"><small>Best fit</small><strong>${method.best}</strong></div></div>`;
+    }
+    function renderWorkloads() {
+      document.getElementById("workload-grid").innerHTML = workloads.map(([name, code, text]) => `<article class="workload"><span class="code">${code}</span><h3>${name}${code === "PREVIEW" ? " <span class=\"badge preview\">Preview</span>" : ""}</h3><p>${text}</p></article>`).join("");
+    }
+    function updateDecision() {
+      const authoring = document.getElementById("authoring").value;
+      const shape = document.getElementById("data-shape").value;
+      const transactions = document.getElementById("transactions").value;
+      const lakeScore = (authoring === "spark" ? 2 : authoring === "mixed" ? 1 : 0) + (shape === "mixed" ? 2 : 0);
+      const warehouseScore = (authoring === "sql" ? 2 : authoring === "mixed" ? 1 : 0) + (shape === "structured" ? 1 : 0) + (transactions === "multi" ? 3 : 0);
+      const lakeClass = lakeScore >= warehouseScore ? " recommended" : "";
+      const warehouseClass = warehouseScore >= lakeScore ? " recommended" : "";
+      document.getElementById("decision-result").innerHTML = `<div class="choice${lakeClass}"><div class="eyebrow">Lakehouse</div><h3>${lakeScore >= warehouseScore ? "Recommended" : "Consider when needed"}</h3><p>Best for Spark/Python, files plus tables, exploration, and flexible engineering.</p></div><div class="choice${warehouseClass}"><div class="eyebrow">Warehouse</div><h3>${warehouseScore >= lakeScore ? "Recommended" : "Consider when needed"}</h3><p>Best for T-SQL, relational schemas, stored procedures, and multi-table transactions.</p></div>`;
+    }
+    function renderCapacity(seed = 0) {
+      const intensity = Number(document.getElementById("capacity-load").value);
+      document.getElementById("load-value").textContent = `${intensity}%`;
+      const bars = Array.from({ length: 24 }, (_, hour) => {
+        const wave = 24 + Math.abs(Math.sin((hour + seed) * .62)) * intensity;
+        const peak = [8, 9, 10, 16, 17].includes((hour + seed) % 24) ? intensity * .62 : 0;
+        const height = Math.min(100, wave + peak);
+        return `<span class="bar ${height > 65 ? "over" : ""}" style="height:${height}%" title="Hour ${hour}: illustrative load ${Math.round(height)}%"></span>`;
+      });
+      document.getElementById("capacity-chart").innerHTML = bars.join("");
+    }
+    function renderPersonas(selected = "architect") {
+      document.getElementById("persona-menu").innerHTML = Object.entries(personas).map(([id, persona]) => `<button type="button" data-persona="${id}" class="${id === selected ? "active" : ""}">${persona.title}</button>`).join("");
+      const persona = personas[selected];
+      document.getElementById("persona-detail").innerHTML = `<div class="eyebrow">${persona.title}</div><h3>Why Fabric matters</h3><p>${persona.why}</p><h3>Focus areas</h3><ul>${persona.focus.map(item => `<li>${item}</li>`).join("")}</ul><p><strong>Recommended path:</strong> ${persona.next}</p>`;
+    }
+    function renderGlossary(filter = "") {
+      const value = filter.toLowerCase();
+      document.getElementById("glossary-list").innerHTML = Object.entries(glossary).filter(([term, definition]) => `${term} ${definition}`.toLowerCase().includes(value)).map(([term, definition]) => `<div class="glossary-entry" data-term="${term}"><dt>${term}</dt><dd>${definition}</dd></div>`).join("") || "<p>No matching terms.</p>";
+    }
+    function renderSources() {
+      document.getElementById("source-list").innerHTML = sources.map(([name, url, type]) => `<li><span class="badge ${type}">${type === "video" ? "Video context" : type === "preview" ? "Preview / evolving" : "Current guidance"}</span> <a href="${url}" target="_blank" rel="noreferrer">${name}</a></li>`).join("");
+    }
+    function updateProgress() {
+      const count = state.completed.length;
+      document.getElementById("progress-bar").style.width = `${Math.round((count / chapters.length) * 100)}%`;
+      renderNavigation();
+    }
+    function initializeTabs() {
+      document.querySelectorAll("[data-tabs]").forEach((group, groupIndex) => {
+        const tabs = [...group.querySelectorAll("[role=tab]")];
+        const panels = [...group.querySelectorAll("[role=tabpanel]")];
+        const activate = (index, focus = false) => {
+          tabs.forEach((item, i) => { item.setAttribute("aria-selected", String(i === index)); item.tabIndex = i === index ? 0 : -1; });
+          panels.forEach((panel, i) => panel.hidden = i !== index);
+          if (focus) tabs[index].focus();
+        };
+        tabs.forEach((tab, index) => {
+          const tabId = `detail-tab-${groupIndex}-${index}`;
+          const panelId = `detail-panel-${groupIndex}-${index}`;
+          tab.id = tabId;
+          tab.setAttribute("aria-controls", panelId);
+          tab.tabIndex = index === 0 ? 0 : -1;
+          panels[index].id = panelId;
+          panels[index].setAttribute("aria-labelledby", tabId);
+          tab.addEventListener("click", () => activate(index));
+          tab.addEventListener("keydown", event => {
+            if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+            event.preventDefault();
+            const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+            activate(next, true);
+          });
+        });
+      });
+    }
+    function openGlossary(term = "") {
+      const dialog = document.getElementById("glossary-dialog");
+      document.getElementById("glossary-search").value = term;
+      renderGlossary(term);
+      dialog.showModal();
+      setTimeout(() => {
+        if (term) document.querySelector(`[data-term="${term}"]`)?.scrollIntoView();
+        else document.getElementById("glossary-search").focus();
+      }, 0);
+    }
+    function applySearch(value) {
+      const term = value.trim().toLowerCase();
+      let visible = 0;
+      document.querySelectorAll(".searchable").forEach(section => {
+        const matches = !term || `${section.dataset.title} ${section.dataset.keywords} ${section.textContent}`.toLowerCase().includes(term);
+        section.hidden = !matches;
+        if (matches) visible++;
+      });
+      document.getElementById("empty-state").style.display = visible ? "none" : "block";
+      announce(`${visible} training sections shown`);
+    }
+
+    renderNavigation(); renderScene(); renderDiagram(); renderArchitecture(); renderMethods(); renderWorkloads(); renderPersonas(); renderGlossary(); renderSources(); initializeTabs(); updateDecision(); renderCapacity(); updateNarrationStatus(); loadVoices();
+    if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", loadVoices);
+    document.getElementById("persona-select").value = state.persona;
+    document.querySelectorAll("[data-scene]").forEach(button => button.addEventListener("click", () => renderScene(button.dataset.scene)));
+    document.getElementById("lesson-tabs").addEventListener("click", event => { const button = event.target.closest("[data-diagram]"); if (button) setDiagram(Number(button.dataset.diagram)); });
+    document.getElementById("lesson-tabs").addEventListener("keydown", event => {
+      const button = event.target.closest("[data-diagram]");
+      if (!button || !["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+      event.preventDefault();
+      const current = Number(button.dataset.diagram);
+      const next = event.key === "Home" ? 0 : event.key === "End" ? diagramLessons.length - 1 : (current + (event.key === "ArrowRight" ? 1 : -1) + diagramLessons.length) % diagramLessons.length;
+      setDiagram(next);
+      document.querySelector(`[data-diagram="${next}"]`)?.focus();
+    });
+    document.getElementById("hotspot-layer").addEventListener("pointerover", event => { const button = event.target.closest("[data-hotspot]"); if (button) scheduleHotspot(Number(button.dataset.hotspot)); });
+    document.getElementById("hotspot-layer").addEventListener("pointerout", () => clearTimeout(hoverTimer));
+    document.getElementById("hotspot-layer").addEventListener("focusin", event => { const button = event.target.closest("[data-hotspot]"); if (button) scheduleHotspot(Number(button.dataset.hotspot)); });
+    document.getElementById("hotspot-layer").addEventListener("focusout", () => clearTimeout(hoverTimer));
+    document.getElementById("hotspot-layer").addEventListener("click", event => { const button = event.target.closest("[data-hotspot]"); if (button) selectHotspot(Number(button.dataset.hotspot), state.narration); });
+    document.getElementById("hotspot-layer").addEventListener("keydown", event => {
+      if (!event.target.closest("[data-hotspot]")) return;
+      if (!["ArrowRight","ArrowDown","ArrowLeft","ArrowUp","Home","End"].includes(event.key)) return;
+      event.preventDefault();
+      const last = diagramLessons[activeDiagram].points.length - 1;
+      const next = event.key === "Home" ? 0 : event.key === "End" ? last : ["ArrowRight","ArrowDown"].includes(event.key) ? activeHotspot + 1 : activeHotspot - 1;
+      selectHotspot(next, state.narration);
+      document.querySelector(`[data-hotspot="${activeHotspot}"]`)?.focus();
+    });
+    document.getElementById("hotspot-list").addEventListener("click", event => { const button = event.target.closest("[data-list-hotspot]"); if (button) selectHotspot(Number(button.dataset.listHotspot), state.narration); });
+    document.getElementById("visual-lesson-panel").addEventListener("click", event => {
+      if (event.target.closest("#next-topic")) selectHotspot(activeHotspot + 1, state.narration);
+      if (event.target.closest("#replay-lesson")) speakPoint(activeDiagram, activeHotspot);
+      if (event.target.closest("#pause-lesson")) pauseResumeSpeech();
+      const paragraph = event.target.closest("[data-speak-paragraph]");
+      if (paragraph) { if (!state.narration) { state.narration = true; saveState(); updateNarrationStatus(); } speakPoint(activeDiagram, activeHotspot, Number(paragraph.dataset.speakParagraph)); }
+    });
+    document.getElementById("enable-narration").addEventListener("click", () => { if (state.narration) { state.narration = false; stopSpeech(); saveState(); updateNarrationStatus(); renderSelectedLesson(); } else enableNarration(); });
+    document.getElementById("stop-narration").addEventListener("click", stopSpeech);
+    document.getElementById("previous-hotspot").addEventListener("click", () => selectHotspot(activeHotspot - 1, state.narration));
+    document.getElementById("next-hotspot").addEventListener("click", () => selectHotspot(activeHotspot + 1, state.narration));
+    document.getElementById("zoom-in").addEventListener("click", () => { diagramZoom = Math.min(2.2, diagramZoom + .2); renderDiagram(); });
+    document.getElementById("zoom-out").addEventListener("click", () => { diagramZoom = Math.max(.6, diagramZoom - .2); renderDiagram(); });
+    document.getElementById("fit-diagram").addEventListener("click", () => { diagramZoom = 1; renderDiagram(); document.getElementById("diagram-viewport").scrollTo({top:0,left:0}); });
+    document.getElementById("voice-select").addEventListener("change", event => { state.voice = event.target.value; selectedVoice = "speechSynthesis" in window ? speechSynthesis.getVoices().find(voice => voice.name === state.voice) || null : null; saveState(); });
+    document.getElementById("speech-rate").value = state.speechRate || "1";
+    document.getElementById("speech-rate").addEventListener("change", event => { state.speechRate = event.target.value; saveState(); if ("speechSynthesis" in window && speechSynthesis.speaking) speakPoint(activeDiagram, activeHotspot); });
+    document.getElementById("arch-stack").addEventListener("click", event => { const button = event.target.closest("[data-layer]"); if (button) renderArchitecture(Number(button.dataset.layer)); });
+    document.getElementById("method-picker").addEventListener("click", event => { const button = event.target.closest("[data-method]"); if (button) renderMethods(Number(button.dataset.method)); });
+    document.getElementById("method-picker").addEventListener("keydown", event => {
+      const button = event.target.closest("[data-method]");
+      if (!button || !["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+      event.preventDefault();
+      const current = Number(button.dataset.method);
+      const next = event.key === "Home" ? 0 : event.key === "End" ? methods.length - 1 : (current + (event.key === "ArrowRight" ? 1 : -1) + methods.length) % methods.length;
+      renderMethods(next);
+      document.querySelector(`[data-method="${next}"]`)?.focus();
+    });
+    ["authoring", "data-shape", "transactions"].forEach(id => document.getElementById(id).addEventListener("change", updateDecision));
+    document.getElementById("capacity-load").addEventListener("input", () => renderCapacity());
+    document.getElementById("randomize-load").addEventListener("click", () => renderCapacity(Math.floor(Math.random() * 24)));
+    document.getElementById("persona-menu").addEventListener("click", event => { const button = event.target.closest("[data-persona]"); if (button) renderPersonas(button.dataset.persona); });
+    document.getElementById("persona-select").addEventListener("change", event => { state.persona = event.target.value; saveState(); if (personas[state.persona]) renderPersonas(state.persona); document.getElementById("adoption").scrollIntoView(); });
+    document.getElementById("global-search").addEventListener("input", event => applySearch(event.target.value));
+    document.getElementById("mobile-nav").addEventListener("change", event => { location.hash = event.target.value; });
+    document.querySelectorAll("[data-glossary]").forEach(button => button.addEventListener("click", () => openGlossary(button.dataset.glossary)));
+    document.getElementById("open-glossary").addEventListener("click", () => openGlossary());
+    document.getElementById("close-glossary").addEventListener("click", () => document.getElementById("glossary-dialog").close());
+    document.getElementById("glossary-search").addEventListener("input", event => renderGlossary(event.target.value));
+    document.getElementById("theme-toggle").addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = next; announce(`${next} theme enabled`); });
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const id = entry.target.id;
+      document.querySelectorAll("[data-nav]").forEach(link => link.classList.toggle("active", link.dataset.nav === id));
+      document.getElementById("mobile-nav").value = id;
+      if (!state.completed.includes(id) && id !== "overview") { state.completed.push(id); saveState(); }
+    }), { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    chapters.forEach(([id]) => observer.observe(document.getElementById(id)));
+    if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 120);
+  </script>
+</body>
+</html>
